@@ -40,10 +40,13 @@ export default function RegisterForm() {
     if (!value) { setUsernameStatus('idle'); return }
     if (!USERNAME_REGEX.test(value)) { setUsernameStatus('invalid'); return }
     setUsernameStatus('checking')
-    const supabase = createSupabaseBrowserClient()
-    const { data: available } = await supabase
-      .rpc('is_username_available', { check_username: value.toLowerCase() })
-    setUsernameStatus(available ? 'available' : 'taken')
+    const res = await fetch('/api/auth/username-available', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: value.toLowerCase() }),
+    })
+    const available = res.ok ? (await res.json()).available : null
+    setUsernameStatus(available === null ? 'idle' : available ? 'available' : 'taken')
   }
 
   async function handleRegister(e: React.FormEvent) {
@@ -62,10 +65,14 @@ export default function RegisterForm() {
 
     const supabase = createSupabaseBrowserClient()
 
-    const { data: stillAvailable } = await supabase
-      .rpc('is_username_available', { check_username: username.toLowerCase() })
+    const stillRes = await fetch('/api/auth/username-available', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: username.toLowerCase() }),
+    })
+    const stillAvailable = stillRes.ok ? (await stillRes.json()).available : null
 
-    if (!stillAvailable) {
+    if (stillAvailable !== true) {
       setError('That username was just taken — please choose another.')
       setLoading(false)
       return

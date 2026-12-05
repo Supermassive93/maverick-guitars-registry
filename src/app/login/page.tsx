@@ -3,7 +3,7 @@
 import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { createSupabaseBrowserClient } from '@/lib/supabase-browser'
+import { safeNext } from '@/lib/safe-redirect'
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -41,32 +41,18 @@ function LoginForm() {
     setLoading(true)
     setError('')
 
-    const supabase = createSupabaseBrowserClient()
-    const trimmed = identifier.trim()
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: identifier.trim(), password }),
+    })
 
-    let email = trimmed
-
-    // If identifier doesn't contain @ treat it as a username and resolve to email
-    if (!trimmed.includes('@')) {
-      const { data: resolvedEmail, error: rpcError } = await supabase
-        .rpc('get_email_from_username', { p_username: trimmed.toLowerCase() })
-
-      if (rpcError || !resolvedEmail) {
-        setError('No account found with that username or email.')
-        setLoading(false)
-        return
-      }
-      email = resolvedEmail as string
-    }
-
-    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password })
-
-    if (signInError) {
-      // Don't distinguish between "wrong password" and "wrong username" — prevents enumeration
-      setError('Invalid credentials. Check your username/email and password.')
+    if (!res.ok) {
+      const data = await res.json().catch(() => null)
+      setError(data?.error ?? 'Invalid credentials. Check your username/email and password.')
       setLoading(false)
     } else {
-      router.push(next)
+      router.push(safeNext(next, '/profile'))
       router.refresh()
     }
   }

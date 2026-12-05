@@ -29,10 +29,13 @@ export default function UsernameEditForm({ userId, currentUsername }: { userId: 
     if (!v || v === currentUsername) { setStatus('idle'); return }
     if (!USERNAME_REGEX.test(v)) { setStatus('invalid'); return }
     setStatus('checking')
-    const supabase = createSupabaseBrowserClient()
-    const { data: available } = await supabase
-      .rpc('is_username_available', { check_username: v.toLowerCase() })
-    setStatus(available ? 'available' : 'taken')
+    const res = await fetch('/api/auth/username-available', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: v.toLowerCase() }),
+    })
+    const available = res.ok ? (await res.json()).available : null
+    setStatus(available === null ? 'idle' : available ? 'available' : 'taken')
   }
 
   async function handleSave() {

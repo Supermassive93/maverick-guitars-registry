@@ -4,6 +4,8 @@ import type { Article } from '@/lib/types'
 import Link from 'next/link'
 import FormClosed from '@/components/FormClosed'
 import { IS_LOCAL_DEV } from '@/lib/config'
+import { canPreviewLockedPages } from '@/lib/preview'
+import PreviewBanner from '@/components/PreviewBanner'
 
 export default async function ArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -11,7 +13,9 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   const { data: settingsRaw } = await supabase.from('site_settings').select('community_open').maybeSingle()
   const settings = settingsRaw as { community_open: boolean } | null
-  if (!IS_LOCAL_DEV && settings && !settings.community_open) {
+  const closed = !IS_LOCAL_DEV && !!settings && !settings.community_open
+  const preview = closed ? await canPreviewLockedPages() : false
+  if (closed && !preview) {
     return (
       <FormClosed
         title="IN DEVELOPMENT"
@@ -32,6 +36,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
 
   return (
     <div style={{ maxWidth: '720px', margin: '0 auto', padding: '48px 24px 96px' }}>
+      {preview && <PreviewBanner />}
       <div style={{ marginBottom: '40px' }}>
         <Link
           href="/community#articles"

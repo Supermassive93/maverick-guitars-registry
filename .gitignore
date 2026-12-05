@@ -27,3 +27,6 @@ tsconfig.tsbuildinfo
 .DS_Store
 Thumbs.db
 .vercel
+
+# Private planning notes (repo is PUBLIC - never commit these)
+/docs-private/

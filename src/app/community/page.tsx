@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { monoLabel } from '@/lib/text-styles'
 import FormClosed from '@/components/FormClosed'
 import { IS_LOCAL_DEV } from '@/lib/config'
+import { canPreviewLockedPages } from '@/lib/preview'
+import PreviewBanner from '@/components/PreviewBanner'
 
 export const metadata: Metadata = {
   title: 'Community — Maverick Guitars Registry',
@@ -16,7 +18,9 @@ export default async function CommunityPage() {
 
   const { data: settingsRaw } = await supabase.from('site_settings').select('community_open').maybeSingle()
   const settings = settingsRaw as { community_open: boolean } | null
-  if (!IS_LOCAL_DEV && settings && !settings.community_open) {
+  const closed = !IS_LOCAL_DEV && !!settings && !settings.community_open
+  const preview = closed ? await canPreviewLockedPages() : false
+  if (closed && !preview) {
     return (
       <FormClosed
         title="IN DEVELOPMENT"
@@ -31,6 +35,7 @@ export default async function CommunityPage() {
 
   return (
     <>
+      {preview && <PreviewBanner />}
       {/* Page header */}
       <section style={{
         padding: '6rem 4rem 4rem',

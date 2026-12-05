@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser'
 
 type Settings = {
@@ -9,6 +10,7 @@ type Settings = {
   contributions_open: boolean
   support_open: boolean
   community_open: boolean
+  legal_open: boolean
 }
 
 const FEATURES: { key: keyof Settings; label: string; description: string; superOnly?: boolean }[] = [
@@ -17,6 +19,7 @@ const FEATURES: { key: keyof Settings; label: string; description: string; super
   { key: 'contributions_open', label: 'Contributions form', description: 'Allow users to submit archive material' },
   { key: 'support_open', label: 'Support Us page', description: 'Show the live page instead of an In Development placeholder', superOnly: true },
   { key: 'community_open', label: 'Articles & Testimonials', description: 'Show the live Community page and articles instead of an In Development placeholder', superOnly: true },
+  { key: 'legal_open', label: 'Privacy Notice & Terms', description: 'Publish the /privacy and /terms pages. While off, only you (signed in with 2FA) can see them, as a preview', superOnly: true },
 ]
 
 export default function SiteSettingsPanel({ initial, isSuperAdmin = false }: { initial: Settings; isSuperAdmin?: boolean }) {
@@ -34,7 +37,8 @@ export default function SiteSettingsPanel({ initial, isSuperAdmin = false }: { i
     }
     payload[key] = newValue
 
-    const supabase = createSupabaseBrowserClient()
+    // Generated DB types lag the schema (e.g. site_settings.legal_open), so this update uses an untyped client
+    const supabase = createSupabaseBrowserClient() as unknown as SupabaseClient
     const { error } = await supabase
       .from('site_settings')
       .update(payload)

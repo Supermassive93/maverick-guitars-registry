@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import FormClosed from '@/components/FormClosed'
 import { IS_LOCAL_DEV } from '@/lib/config'
+import { canPreviewLockedPages } from '@/lib/preview'
+import PreviewBanner from '@/components/PreviewBanner'
 
 const BUY_ME_A_COFFEE_URL = 'https://www.buymeacoffee.com/maverickguitarsorg'
 
@@ -23,7 +25,9 @@ export default async function SupportPage() {
   const { data: settingsRaw } = await supabase.from('site_settings').select('support_open').maybeSingle()
   const data = settingsRaw as { support_open: boolean } | null
 
-  if (!IS_LOCAL_DEV && data && !data.support_open) {
+  const closed = !IS_LOCAL_DEV && !!data && !data.support_open
+  const preview = closed ? await canPreviewLockedPages() : false
+  if (closed && !preview) {
     return (
       <FormClosed
         title="IN DEVELOPMENT"
@@ -34,6 +38,7 @@ export default async function SupportPage() {
 
   return (
     <>
+      {preview && <PreviewBanner />}
       {/* Hero — the pitch and the button together, so the ask is the first thing you see */}
       <section style={{
         padding: '4.5rem 4rem 3.5rem',

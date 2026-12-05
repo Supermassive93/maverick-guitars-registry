@@ -8,7 +8,7 @@
 
 Maverick Guitars Registry ("we", "us") is an independent community project that records and documents Maverick guitars. The website is www.maverickguitars.org.
 
-The organisation responsible for your personal data (the "data controller") is **Maverick Guitars Registry** [LEGAL FORM, REGISTERED NAME AND CONTACT ADDRESS TO BE ADDED WHEN FORMALLY REGISTERED]. You can contact us at **support@maverickguitars.org**.
+The organisation responsible for your personal data (the "data controller") is **Maverick Guitars Registry** [LEGAL FORM, REGISTERED NAME AND CONTACT ADDRESS TO BE ADDED WHEN FORMALLY REGISTERED]. You can contact us through our contact form at www.maverickguitars.org/contact.
 
 ## 2. Our approach
 
@@ -24,7 +24,7 @@ We collect as little personal data as we can. We don't ask for your real name, a
 | **Technical and security data**: IP address, browser/device type, and request and sign-in logs. | To keep the site secure, prevent abuse, limit repeated requests and diagnose faults. | Legitimate interests (security and reliability) |
 | **Bot-check data**: our sign-in and registration forms use Cloudflare Turnstile, which looks at technical signals from your browser to tell people from bots. | To protect accounts and forms from automated abuse. | Legitimate interests (security) |
 | **Anonymous visit statistics** from Vercel Web Analytics: pages viewed, referrer, country, device type. [VERIFY against Vercel's current description: it is designed to work without cookies or individual profiles.] | To understand which pages are used. | Legitimate interests |
-| **Messages you send us** at support@maverickguitars.org (your email address and what you write). | To reply to you. | Legitimate interests |
+| **Messages you send us** through our contact form (what you write, and the email address you give us if you want a reply). The form passes your message to our mailbox; we don't store it in our database. | To reply to you. | Legitimate interests |
 | **Contributions** (made from your account profile once that feature is built): the material you offer, a description and any link. We link it to your username, not your name, and don't ask for a separate name or email. | To review archive material you offer. | Consent |
 
 **What you submit is published for good.** Guitar details and photos you submit are licensed to us permanently, including for commercial use that supports the project (see our Terms of Use). That doesn't limit your rights over **personal data**: we will remove or anonymise personal data on request.
@@ -43,9 +43,9 @@ We don't sell your data and we don't use it for advertising. We use these provid
 |---|---|---|
 | **Supabase** | Database, account sign-in, document storage | Ireland (EU) |
 | **Vercel** | Website hosting, analytics and request logs | Includes servers in the United States [CONFIRM; can be moved to London/Dublin] |
-| **Cloudflare** | Domain name service, bot check (Turnstile), email forwarding for support@ | Global network |
+| **Cloudflare** | Domain name service, bot check (Turnstile), email routing for our contact mailbox | Global network |
 | **Resend** | Sends account emails (confirmation, password reset) | [CONFIRM: EU region selected] |
-| **Google (Gmail)** | Receives the mail forwarded from support@ | Global |
+| **Google (Gmail)** | Receives messages sent through the contact form | Global |
 | **ImgBB** | Hosts guitar and archive photos | [CONFIRM location] |
 | **Buy Me a Coffee** | If you click our support link, or when their button image loads, they may see your IP address. Anything you do on their site is covered by their notice. | [CONFIRM] |
 
@@ -63,13 +63,13 @@ Some providers process data outside the UK, including in the United States. Wher
 |---|---|
 | Account (email, username) | Until you ask us to delete your account [DECISION: and a build for deletion: see open question 3] |
 | Guitar entries you submitted | Kept as part of the registry. If you delete your account we remove the link between you and the entry. [DECISION] |
-| Messages to support@ | [DECISION: for example 12 months after the conversation ends] |
+| Messages sent through the contact form | [DECISION: for example 12 months after the conversation ends] |
 | Server and sign-in logs | Short periods set by our providers (typically days to weeks) |
 | Rejected or unapproved submissions | [DECISION: for example deleted after 30 days] |
 
 ## 8. Your rights
 
-You have the right to ask us: for a copy of the personal data we hold about you; to correct it; to delete it; to limit or object to how we use it; and to receive it in a portable form. To use any of these rights, email **support@maverickguitars.org**. We'll reply within one month.
+You have the right to ask us: for a copy of the personal data we hold about you; to correct it; to delete it; to limit or object to how we use it; and to receive it in a portable form. To use any of these rights, use our contact form at www.maverickguitars.org/contact. We'll reply within one month.
 
 If you're unhappy with how we've handled your data, you can complain to the **Information Commissioner's Office** (ico.org.uk, 0303 123 1113). We'd appreciate the chance to put it right first.
 

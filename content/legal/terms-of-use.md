@@ -30,11 +30,11 @@ You must be at least [13/16] to create an account. Give accurate information, ke
 - **You confirm** that you own Your Content or have the right to grant this licence (photos taken by someone else, for example from a sale listing, are **not** yours to submit unless you have their permission), that it doesn't infringe anyone's rights or break the law, and that it doesn't contain personal information about other people.
 - **You will be asked to agree** to this licence, in clear terms, at the point you submit.
 - **Review:** we review submissions before they are published. We may edit, reject or remove any content at any time, with or without notice. Publication isn't a guarantee that information is correct, and it isn't an endorsement.
-- **Take-down:** if you believe content on the site infringes your rights, email **support@maverickguitars.org** with details of the content and your claim, and we'll look into it promptly.
+- **Take-down:** if you believe content on the site infringes your rights, contact us through our contact form at www.maverickguitars.org/contact with details of the content and your claim, and we'll look into it promptly.
 
 ## 6. Archive and historical material
 
-The archive includes scans, extracts and descriptions of catalogues, brochures, press items and other historical documents, shown to document the history of the instruments. **Copyright in that material remains with its owners.** [DECISION/ADVICE NEEDED: on the basis for showing each type of material.] If you own material shown here and want it credited, corrected or removed, email **support@maverickguitars.org**.
+The archive includes scans, extracts and descriptions of catalogues, brochures, press items and other historical documents, shown to document the history of the instruments. **Copyright in that material remains with its owners.** [DECISION/ADVICE NEEDED: on the basis for showing each type of material.] If you own material shown here and want it credited, corrected or removed, use our contact form at www.maverickguitars.org/contact.
 
 ## 7. Accuracy, authenticity, valuations and advice
 
@@ -74,4 +74,4 @@ These terms are governed by the law of England and Wales, and the courts of Engl
 
 ## 14. Contact
 
-Questions, take-down requests and data requests: **support@maverickguitars.org**
+Questions, take-down requests and data requests: use our contact form at www.maverickguitars.org/contact.

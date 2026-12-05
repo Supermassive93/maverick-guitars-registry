@@ -36,7 +36,8 @@ export async function POST(request: NextRequest) {
   if (!IS_LOCAL_DEV) {
     const supabase = await createSupabaseServerClient()
     const { data: settings } = await supabase.from('site_settings').select('submissions_open').maybeSingle()
-    if (settings && (settings as { submissions_open: boolean }).submissions_open === false) {
+    // Fail closed: if the switch can't be read, or is off, refuse
+    if ((settings as { submissions_open: boolean } | null)?.submissions_open !== true) {
       return fail('Submissions are currently closed.', 403)
     }
   }

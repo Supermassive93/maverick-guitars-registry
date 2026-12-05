@@ -9,7 +9,7 @@ async function getGuitars(modelFilter?: string): Promise<Guitar[]> {
   let query = supabase
     .from('guitars')
     .select('id, mgr_id, model_id, serial, serial_number_only, series, generation, factory_colour, last_known_city, last_known_country, specification_source, registered_by, primary_image_url, status, model_specifications(model)')
-    .in('status', ['Approved', 'Pending', 'Pre-populated'])
+    .in('status', ['Approved', 'Pre-populated'])
     .order('serial_number_only', { ascending: true, nullsFirst: false })
 
   if (modelFilter) {

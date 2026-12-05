@@ -33,7 +33,13 @@ export async function POST(request: Request) {
 
   const supabase = await createSupabaseServerClient()
   const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } })
-  if (error) return NextResponse.json({ error: GENERIC_ERROR }, { status: 401 })
+  if (error) {
+    // A failed bot check is not a credentials problem: say so, so real users know to refresh
+    if (error.code === 'captcha_failed') {
+      return NextResponse.json({ error: 'The bot check did not complete. Please refresh the page and try again.' }, { status: 400 })
+    }
+    return NextResponse.json({ error: GENERIC_ERROR }, { status: 401 })
+  }
 
   // 2FA is required if the account already has it enrolled, and ALWAYS for super admins
   // (an admin with no factor yet is sent to the setup screen instead of straight in).

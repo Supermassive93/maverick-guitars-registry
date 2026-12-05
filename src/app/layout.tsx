@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Bebas_Neue, DM_Sans, DM_Mono } from 'next/font/google'
+import localFont from 'next/font/local'
 import './globals.css'
 import Nav from '@/components/Nav'
 import EvidencePanelPositioner from '@/components/EvidencePanelPositioner'
@@ -8,9 +8,30 @@ import LegalLinks from '@/components/LegalLinks'
 import { getAboutItems } from '@/lib/about-nav'
 import { Analytics } from '@vercel/analytics/next'
 
-const bebasNeue = Bebas_Neue({ variable: '--font-bebas', weight: '400', subsets: ['latin'] })
-const dmSans    = DM_Sans({ variable: '--font-dm-sans', subsets: ['latin'], weight: ['300','400','500'] })
-const dmMono    = DM_Mono({ variable: '--font-dm-mono', subsets: ['latin'], weight: ['300','400','500'] })
+// Fonts are self-hosted (src/fonts, SIL Open Font License) so a build never has to download them from Google
+const bebasNeue = localFont({
+  variable: '--font-bebas',
+  display: 'swap',
+  src: [{ path: '../fonts/bebas-neue-latin-400-normal.woff2', weight: '400', style: 'normal' }],
+})
+const dmSans = localFont({
+  variable: '--font-dm-sans',
+  display: 'swap',
+  src: [
+    { path: '../fonts/dm-sans-latin-300-normal.woff2', weight: '300', style: 'normal' },
+    { path: '../fonts/dm-sans-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../fonts/dm-sans-latin-500-normal.woff2', weight: '500', style: 'normal' },
+  ],
+})
+const dmMono = localFont({
+  variable: '--font-dm-mono',
+  display: 'swap',
+  src: [
+    { path: '../fonts/dm-mono-latin-300-normal.woff2', weight: '300', style: 'normal' },
+    { path: '../fonts/dm-mono-latin-400-normal.woff2', weight: '400', style: 'normal' },
+    { path: '../fonts/dm-mono-latin-500-normal.woff2', weight: '500', style: 'normal' },
+  ],
+})
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.maverickguitars.org'),

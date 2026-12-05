@@ -34,5 +34,17 @@ export async function POST(request: Request) {
   const { error } = await supabase.auth.signInWithPassword({ email, password })
   if (error) return NextResponse.json({ error: GENERIC_ERROR }, { status: 401 })
 
-  return NextResponse.json({ ok: true })
+  // 2FA is required if the account already has it enrolled, and ALWAYS for super admins
+  // (an admin with no factor yet is sent to the setup screen instead of straight in).
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+  const needsCode = aal?.nextLevel === 'aal2' && aal?.currentLevel !== 'aal2'
+  let isAdmin = false
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) {
+    const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).single()
+    isAdmin = profile?.role === 'super_admin'
+  }
+  const mfaRequired = (needsCode || isAdmin) && aal?.currentLevel !== 'aal2'
+
+  return NextResponse.json({ ok: true, mfaRequired })
 }

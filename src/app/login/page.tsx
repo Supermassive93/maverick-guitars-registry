@@ -52,7 +52,9 @@ function LoginForm() {
       setError(data?.error ?? 'Invalid credentials. Check your username/email and password.')
       setLoading(false)
     } else {
-      router.push(safeNext(next, '/profile'))
+      const data = await res.json().catch(() => null)
+      const target = safeNext(next, '/profile')
+      router.push(data?.mfaRequired ? `/admin/mfa?next=${encodeURIComponent(target)}` : target)
       router.refresh()
     }
   }

@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createSupabaseBrowserClient } from '@/lib/supabase-browser'
 
 export default function AdminLoginPage() {
   const router = useRouter()
@@ -16,13 +15,18 @@ export default function AdminLoginPage() {
     setLoading(true)
     setError('')
 
-    const supabase = createSupabaseBrowserClient()
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) {
-      setError(error.message)
+    const res = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier: email.trim(), password }),
+    })
+    if (!res.ok) {
+      const data = await res.json().catch(() => null)
+      setError(data?.error ?? 'Invalid credentials.')
       setLoading(false)
     } else {
-      router.push('/admin')
+      // Always go through the 2FA screen; the proxy skips it only for sessions that already passed 2FA
+      router.push('/admin/mfa')
       router.refresh()
     }
   }

@@ -7,11 +7,12 @@ import { IS_LOCAL_DEV } from '@/lib/config'
 import { canPreviewLockedPages } from '@/lib/preview'
 import FormClosed from '@/components/FormClosed'
 import PreviewBanner from '@/components/PreviewBanner'
+import AboutSubnav from '@/components/AboutSubnav'
 
 const mono = 'var(--font-dm-mono)'
 
 /** Renders content/legal/<file>. Hidden from the public until the "Legal pages" switch is on; super admin can preview. */
-export default async function LegalDocument({ file }: { file: string }) {
+export default async function LegalDocument({ file, current }: { file: string; current: string }) {
   const supabase = await createSupabaseServerClient()
   const { data } = await supabase.from('site_settings').select('legal_open').maybeSingle()
   // Fails closed: if the switch can't be read, treat the page as not published
@@ -27,6 +28,7 @@ export default async function LegalDocument({ file }: { file: string }) {
   return (
     <>
       {preview && <PreviewBanner />}
+      <AboutSubnav current={current} />
       <article style={{ maxWidth: '760px', margin: '0 auto', padding: '56px 24px 96px', color: '#c9c6c0', fontSize: '15px', lineHeight: 1.75 }}>
         <ReactMarkdown
           remarkPlugins={[remarkGfm]}

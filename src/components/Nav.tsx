@@ -54,8 +54,11 @@ const sections: NavSection[] = [
   },
 ]
 
-export default function Nav() {
+export default function Nav({ aboutItems = [] }: { aboutItems?: NavItem[] }) {
   const pathname = usePathname()
+  const allSections: NavSection[] = aboutItems.length > 0
+    ? [...sections, { label: 'About', basePath: '/about', matchPaths: ['/contact', '/privacy', '/terms'], items: aboutItems }]
+    : sections
   const [user, setUser] = useState<User | null>(null)
   const [openSection, setOpenSection] = useState<string | null>(null)
   const [accountOpen, setAccountOpen] = useState(false)
@@ -135,7 +138,7 @@ export default function Nav() {
 
       {/* Section dropdowns */}
       <nav style={{ display: 'flex', alignItems: 'stretch', height: '56px' }}>
-        {sections.map(section => {
+        {allSections.map(section => {
           const active = isActive(section)
           const isOpen = openSection === section.label
           return (

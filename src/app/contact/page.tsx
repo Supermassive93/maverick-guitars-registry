@@ -4,6 +4,7 @@ import FormClosed from '@/components/FormClosed'
 import PreviewBanner from '@/components/PreviewBanner'
 import { IS_LOCAL_DEV } from '@/lib/config'
 import { canPreviewLockedPages } from '@/lib/preview'
+import AboutSubnav from '@/components/AboutSubnav'
 import ContactForm from './ContactForm'
 
 export const metadata: Metadata = {
@@ -27,6 +28,7 @@ export default async function ContactPage() {
   return (
     <>
       {preview && <PreviewBanner />}
+      <AboutSubnav current="/contact" />
       <ContactForm signedIn={!!user} />
     </>
   )

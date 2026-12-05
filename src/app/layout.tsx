@@ -5,6 +5,7 @@ import Nav from '@/components/Nav'
 import EvidencePanelPositioner from '@/components/EvidencePanelPositioner'
 import SupportFooterCta from '@/components/SupportFooterCta'
 import LegalLinks from '@/components/LegalLinks'
+import { getAboutItems } from '@/lib/about-nav'
 import { Analytics } from '@vercel/analytics/next'
 
 const bebasNeue = Bebas_Neue({ variable: '--font-bebas', weight: '400', subsets: ['latin'] })
@@ -27,11 +28,12 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const aboutItems = await getAboutItems()
   return (
     <html lang="en">
       <body className={`${bebasNeue.variable} ${dmSans.variable} ${dmMono.variable} antialiased min-h-screen`}>
-        <Nav />
+        <Nav aboutItems={aboutItems} />
         <EvidencePanelPositioner />
         <main style={{ paddingTop: '56px' }}>{children}</main>
         <footer style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }} className="mt-24 py-10 text-center text-sm">

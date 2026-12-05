@@ -1,36 +1,75 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { createSupabaseServerClient } from '@/lib/supabase-server'
+import { rateLimit, clientIp } from '@/lib/rate-limit'
+import { IS_LOCAL_DEV } from '@/lib/config'
+
+// The submit form crops every photo to a JPEG of at most 900x1200 (well under 1 MB in practice).
+// Guests may submit, so this stays open to anonymous users, but only accepts what the form produces.
+const MAX_BYTES = 2 * 1024 * 1024
+const ALLOWED_ORIGIN = 'https://www.maverickguitars.org'
+
+function looksLikeJpeg(b: Uint8Array) {
+  return b.length > 4 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff
+}
+
+function fail(error: string, status: number) {
+  return NextResponse.json({ error }, { status })
+}
 
 export async function POST(request: NextRequest) {
-  const formData = await request.formData()
-  const file = formData.get('image') as File | null
+  // Only our own pages may call this from a browser
+  const origin = request.headers.get('origin')
+  if (origin && origin !== ALLOWED_ORIGIN && !(IS_LOCAL_DEV && origin.startsWith('http://localhost'))) {
+    return fail('Forbidden', 403)
+  }
 
-  if (!file) {
-    return NextResponse.json({ error: 'No image provided' }, { status: 400 })
+  // A full submission is at most 8 photos; allow two attempts' worth per 10 minutes per IP
+  if (!rateLimit(`upload:${clientIp(request)}`, 16, 10 * 60_000)) {
+    return fail('Too many uploads. Please wait a few minutes and try again.', 429)
+  }
+
+  // Reject oversized bodies before reading them
+  const declared = Number(request.headers.get('content-length') ?? 0)
+  if (declared > MAX_BYTES + 50_000) return fail('Image is too large.', 413)
+
+  // Uploads are only for open submissions (mirrors the /submit page's own check)
+  if (!IS_LOCAL_DEV) {
+    const supabase = await createSupabaseServerClient()
+    const { data: settings } = await supabase.from('site_settings').select('submissions_open').maybeSingle()
+    if (settings && (settings as { submissions_open: boolean }).submissions_open === false) {
+      return fail('Submissions are currently closed.', 403)
+    }
   }
 
   const apiKey = process.env.IMGBB_API_KEY
-  if (!apiKey) {
-    return NextResponse.json({ error: 'Image upload not configured' }, { status: 500 })
-  }
+  if (!apiKey) return fail('Image upload not configured', 500)
+
+  const formData = await request.formData().catch(() => null)
+  const file = formData?.get('image')
+  if (!(file instanceof File)) return fail('No image provided', 400)
+  if (file.size === 0 || file.size > MAX_BYTES) return fail('Image is too large.', 413)
+
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  if (!looksLikeJpeg(bytes)) return fail('Only JPEG photos are accepted.', 415)
 
   const imgbbForm = new FormData()
   imgbbForm.append('key', apiKey)
-  imgbbForm.append('image', file)
+  imgbbForm.append('image', new Blob([bytes], { type: 'image/jpeg' }), 'photo.jpg')
 
-  const response = await fetch('https://api.imgbb.com/1/upload', {
-    method: 'POST',
-    body: imgbbForm,
-  })
-
-  const data = await response.json()
-
-  if (!data.success) {
-    return NextResponse.json({ error: 'Upload failed', detail: data.error }, { status: 500 })
+  try {
+    const response = await fetch('https://api.imgbb.com/1/upload', {
+      method: 'POST',
+      body: imgbbForm,
+      signal: AbortSignal.timeout(20_000),
+    })
+    const data = await response.json()
+    if (!data.success) return fail('Upload failed', 502)
+    return NextResponse.json({
+      url: data.data.url,
+      display_url: data.data.display_url,
+      thumb: data.data.thumb?.url,
+    })
+  } catch {
+    return fail('Upload failed', 502)
   }
-
-  return NextResponse.json({
-    url: data.data.url,
-    display_url: data.data.display_url,
-    thumb: data.data.thumb?.url,
-  })
 }

@@ -4,6 +4,7 @@ import { useState, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { safeNext } from '@/lib/safe-redirect'
+import TurnstileWidget, { TURNSTILE_ENABLED } from '@/components/TurnstileWidget'
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -35,6 +36,8 @@ function LoginForm() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(urlError ?? '')
   const [loading, setLoading] = useState(false)
+  const [captcha, setCaptcha] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
@@ -44,13 +47,14 @@ function LoginForm() {
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier: identifier.trim(), password }),
+      body: JSON.stringify({ identifier: identifier.trim(), password, captchaToken: captcha }),
     })
 
     if (!res.ok) {
       const data = await res.json().catch(() => null)
       setError(data?.error ?? 'Invalid credentials. Check your username/email and password.')
       setLoading(false)
+      setCaptchaReset(n => n + 1)
     } else {
       const data = await res.json().catch(() => null)
       const target = safeNext(next, '/profile')
@@ -107,13 +111,15 @@ function LoginForm() {
             </p>
           </div>
 
+          <TurnstileWidget onToken={setCaptcha} resetSignal={captchaReset} />
+
           {error && (
             <p style={{ color: '#c0392b', fontSize: '13px', fontFamily: 'var(--font-dm-mono)', lineHeight: 1.5 }}>{error}</p>
           )}
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || (TURNSTILE_ENABLED && !captcha)}
             style={{
               background: loading ? '#8b6e3f' : '#c8a96e',
               color: '#000',

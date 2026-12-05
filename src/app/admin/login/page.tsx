@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import TurnstileWidget, { TURNSTILE_ENABLED } from '@/components/TurnstileWidget'
 
 export default function AdminLoginPage() {
   const router = useRouter()
@@ -9,6 +10,8 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [captcha, setCaptcha] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault()
@@ -18,12 +21,13 @@ export default function AdminLoginPage() {
     const res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ identifier: email.trim(), password }),
+      body: JSON.stringify({ identifier: email.trim(), password, captchaToken: captcha }),
     })
     if (!res.ok) {
       const data = await res.json().catch(() => null)
       setError(data?.error ?? 'Invalid credentials.')
       setLoading(false)
+      setCaptchaReset(n => n + 1)
     } else {
       // Always go through the 2FA screen; the proxy skips it only for sessions that already passed 2FA
       router.push('/admin/mfa')
@@ -61,11 +65,13 @@ export default function AdminLoginPage() {
             />
           </div>
 
+          <TurnstileWidget onToken={setCaptcha} resetSignal={captchaReset} />
+
           {error && <p className="text-red-400 text-sm">{error}</p>}
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || (TURNSTILE_ENABLED && !captcha)}
             className="w-full bg-white text-zinc-950 font-medium py-2 rounded text-sm hover:bg-zinc-200 transition-colors disabled:opacity-50"
           >
             {loading ? 'Signing in…' : 'Sign in'}

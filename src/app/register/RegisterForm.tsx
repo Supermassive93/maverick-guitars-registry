@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser'
+import TurnstileWidget, { TURNSTILE_ENABLED } from '@/components/TurnstileWidget'
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -35,6 +36,8 @@ export default function RegisterForm() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState(false)
+  const [captcha, setCaptcha] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
 
   async function checkUsername(value: string) {
     if (!value) { setUsernameStatus('idle'); return }
@@ -82,6 +85,7 @@ export default function RegisterForm() {
       email,
       password,
       options: {
+        captchaToken: captcha ?? undefined,
         data: { username: username.toLowerCase() },
         emailRedirectTo: `${window.location.origin}/auth/callback`,
       },
@@ -90,6 +94,7 @@ export default function RegisterForm() {
     if (signUpError) {
       setError(signUpError.message)
       setLoading(false)
+      setCaptchaReset(n => n + 1)
     } else {
       setDone(true)
     }
@@ -214,13 +219,15 @@ export default function RegisterForm() {
             />
           </div>
 
+          <TurnstileWidget onToken={setCaptcha} resetSignal={captchaReset} />
+
           {error && (
             <p style={{ color: '#c0392b', fontSize: '13px', fontFamily: 'var(--font-dm-mono)', lineHeight: 1.5 }}>{error}</p>
           )}
 
           <button
             type="submit"
-            disabled={loading || usernameStatus === 'taken' || usernameStatus === 'invalid'}
+            disabled={loading || usernameStatus === 'taken' || usernameStatus === 'invalid' || (TURNSTILE_ENABLED && !captcha)}
             style={{
               background: loading || usernameStatus === 'taken' || usernameStatus === 'invalid' ? '#2a2826' : '#c8a96e',
               color: loading || usernameStatus === 'taken' || usernameStatus === 'invalid' ? '#5c5a57' : '#000',

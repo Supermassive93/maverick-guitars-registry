@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
+import TurnstileWidget, { TURNSTILE_ENABLED } from '@/components/TurnstileWidget'
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
@@ -50,6 +51,8 @@ export default function ForgotPasswordPage() {
   const [sent, setSent] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [captcha, setCaptcha] = useState<string | null>(null)
+  const [captchaReset, setCaptchaReset] = useState(0)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -58,13 +61,14 @@ export default function ForgotPasswordPage() {
     const res = await fetch('/api/auth/forgot', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, captchaToken: captcha }),
     })
     if (res.ok) {
       setSent(true)
     } else {
       const data = await res.json().catch(() => null)
       setError(data?.error ?? 'Something went wrong. Please try again.')
+      setCaptchaReset(n => n + 1)
     }
     setLoading(false)
   }
@@ -84,8 +88,9 @@ export default function ForgotPasswordPage() {
               <label style={labelStyle}>Email address</label>
               <input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" style={inputStyle} />
             </div>
+            <TurnstileWidget onToken={setCaptcha} resetSignal={captchaReset} />
             {error && <p style={{ color: '#c0392b', fontSize: '13px', fontFamily: 'var(--font-dm-mono)', lineHeight: 1.5 }}>{error}</p>}
-            <button type="submit" disabled={loading} style={buttonStyle(loading)}>
+            <button type="submit" disabled={loading || (TURNSTILE_ENABLED && !captcha)} style={buttonStyle(loading)}>
               {loading ? 'SENDING…' : 'SEND RESET LINK'}
             </button>
           </form>

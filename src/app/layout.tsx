@@ -38,10 +38,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SupportFooterCta />
           <LegalLinks />
           <p style={{ color: '#5c5a57', fontFamily: 'var(--font-dm-mono)' }}>
-            Maverick Guitars Registry — an independent community project
+            Maverick Guitars Registry — an independent, community-supported project
           </p>
           <p style={{ color: '#5c5a57', fontFamily: 'var(--font-dm-mono)', marginTop: '4px' }}>
-            An independent, community-supported project — not affiliated with or endorsed by the original Maverick Guitar Company
+            Not affiliated with or endorsed by the original Maverick Guitar Company
           </p>
         </footer>
         <Analytics />

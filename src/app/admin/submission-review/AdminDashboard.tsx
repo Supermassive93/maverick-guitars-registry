@@ -105,7 +105,6 @@ function GuitarPanel({ guitar, refMap, onAction }: { guitar: Guitar; refMap: Ref
             <Row label="Left handed" value={r(refMap, guitar.left_handed_available)} />
             <Row label="Source type" value={guitar.source_type} />
             <Row label="Last price" value={guitar.last_price != null ? `£${guitar.last_price}` : null} />
-            <Row label="Submitter email" value={guitar.submitter_email} />
             <Row label="Submission notes" value={guitar.submission_notes} />
             <Row label="Source URL" value={guitar.source_url} />
             <Row label="Images" value={guitar.image_urls} />

@@ -1,16 +1,19 @@
 import { notFound } from 'next/navigation'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { getRefValues, r } from '@/lib/ref-values'
 import type { Guitar } from '@/lib/types'
 import { getModelName } from '@/lib/types'
+import { GUITAR_PUBLIC_COLUMNS } from '@/lib/guitar-columns'
 import Link from 'next/link'
 
 export const revalidate = 60
 
 async function getGuitar(mgr_id: number): Promise<Guitar | null> {
-  const { data } = await supabase
+  // Generated DB types lag the schema, so this query uses an untyped client
+  const { data } = await (supabase as unknown as SupabaseClient)
     .from('guitars')
-    .select('*, model_specifications(model)')
+    .select(`${GUITAR_PUBLIC_COLUMNS}, model_specifications(model)`)
     .eq('mgr_id', mgr_id)
     .eq('status', 'Approved')
     .single()

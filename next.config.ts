@@ -29,10 +29,11 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
-  // REPORT-ONLY while we verify nothing breaks. To enforce, rename this key to "Content-Security-Policy".
-  { key: "Content-Security-Policy-Report-Only", value: csp },
+  // Enforced (verified clean on home, guitar, models, archive, support and login).
+  // If a page ever breaks, temporarily rename this key to "Content-Security-Policy-Report-Only" to diagnose.
+  { key: "Content-Security-Policy", value: csp },
 ];
 
 const nextConfig: NextConfig = {

@@ -100,6 +100,11 @@ function LoginForm() {
               autoComplete="current-password"
               style={inputStyle}
             />
+            <p style={{ textAlign: 'right', marginTop: '6px' }}>
+              <Link href="/forgot-password" style={{ color: '#5c5a57', fontSize: '12px', fontFamily: 'var(--font-dm-mono)', textDecoration: 'underline', textUnderlineOffset: '3px' }}>
+                Forgot password?
+              </Link>
+            </p>
           </div>
 
           {error && (

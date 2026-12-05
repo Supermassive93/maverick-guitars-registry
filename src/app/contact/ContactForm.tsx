@@ -17,9 +17,20 @@ const TOPICS = [
   { value: 'privacy', label: 'Privacy or data request' },
   { value: 'problem', label: 'Problem with the site' },
   { value: 'other', label: 'Something else' },
+  { value: 'register', label: "I'd like to register a guitar" },
+  { value: 'contribute', label: "I'd like to contribute archive material" },
 ]
 
-export default function ContactForm({ signedIn }: { signedIn: boolean }) {
+const linkStyle: React.CSSProperties = { color: '#c8a96e', textDecoration: 'underline', textUnderlineOffset: '3px' }
+const buttonLink: React.CSSProperties = {
+  display: 'inline-block', background: '#c8a96e', color: '#000', fontFamily: 'var(--font-dm-mono)', fontSize: '12px',
+  fontWeight: 500, letterSpacing: '1px', padding: '10px 18px', textDecoration: 'none', textTransform: 'uppercase',
+}
+const ghostLink: React.CSSProperties = { ...buttonLink, background: 'transparent', color: '#c8a96e', border: '1px solid rgba(200,169,110,0.4)' }
+
+export default function ContactForm({ signedIn, registrationOpen, submissionsOpen, contributionsOpen }: {
+  signedIn: boolean; registrationOpen: boolean; submissionsOpen: boolean; contributionsOpen: boolean
+}) {
   const [topic, setTopic] = useState('general')
   const [message, setMessage] = useState('')
   const [replyEmail, setReplyEmail] = useState('')
@@ -48,6 +59,12 @@ export default function ContactForm({ signedIn }: { signedIn: boolean }) {
     setState('idle')
     setCaptchaReset(n => n + 1)
   }
+
+  const guide = topic === 'register' || topic === 'contribute'
+  const forGuitar = topic === 'register'
+  const targetOpen = forGuitar ? submissionsOpen : contributionsOpen
+  const targetPath = forGuitar ? '/submit' : '/contribute'
+  const targetLabel = forGuitar ? 'Submit Your Guitar' : 'Contribute material'
 
   const header = (
     <div style={{ marginBottom: '32px', textAlign: 'center' }}>
@@ -84,6 +101,35 @@ export default function ContactForm({ signedIn }: { signedIn: boolean }) {
             </select>
           </div>
 
+          {guide ? (
+            <div style={{ border: '1px solid rgba(200,169,110,0.25)', background: 'rgba(200,169,110,0.05)', padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <p style={{ color: '#c9c6c0', fontSize: '14px', lineHeight: 1.7 }}>
+                {forGuitar
+                  ? 'Registering a guitar is done with a free account, so your entry is linked to your username and you can follow its progress.'
+                  : 'Contributions are made from your account, so we know who to credit and can keep in touch about your material.'}
+              </p>
+              {!targetOpen && (
+                <p style={{ color: '#9e9b96', fontSize: '12px', fontFamily: 'var(--font-dm-mono)', lineHeight: 1.6 }}>
+                  {forGuitar ? 'Guitar submissions' : 'Contributions'} are currently closed while we get ready. Please check back soon.
+                </p>
+              )}
+              {signedIn ? (
+                targetOpen && <div><Link href={targetPath} style={buttonLink}>{targetLabel}</Link></div>
+              ) : (
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+                  {registrationOpen && <Link href="/register" style={buttonLink}>Create an account</Link>}
+                  <Link href={`/login?next=${targetOpen ? targetPath : '/profile'}`} style={registrationOpen ? ghostLink : buttonLink}>Sign in</Link>
+                </div>
+              )}
+              {!signedIn && !registrationOpen && (
+                <p style={{ color: '#9e9b96', fontSize: '12px', fontFamily: 'var(--font-dm-mono)', lineHeight: 1.6 }}>New accounts are currently closed.</p>
+              )}
+              <p style={{ color: '#5c5a57', fontSize: '12px', fontFamily: 'var(--font-dm-mono)' }}>
+                Have a question about it instead? Choose <button type="button" onClick={() => setTopic('general')} style={{ ...linkStyle, background: 'none', border: 'none', padding: 0, cursor: 'pointer', font: 'inherit' }}>General question</button>.
+              </p>
+            </div>
+          ) : (
+            <>
           <div>
             <label style={labelStyle}>Message</label>
             <textarea
@@ -128,6 +174,8 @@ export default function ContactForm({ signedIn }: { signedIn: boolean }) {
           <p style={{ color: '#5c5a57', fontSize: '11px', fontFamily: 'var(--font-dm-mono)', lineHeight: 1.6, textAlign: 'center' }}>
             Please don&apos;t include personal details you don&apos;t want us to hold.
           </p>
+            </>
+          )}
         </form>
       </div>
     </div>

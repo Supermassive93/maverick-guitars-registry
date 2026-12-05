@@ -11,6 +11,7 @@ type Settings = {
   support_open: boolean
   community_open: boolean
   legal_open: boolean
+  contact_open: boolean
 }
 
 const FEATURES: { key: keyof Settings; label: string; description: string; superOnly?: boolean }[] = [
@@ -19,6 +20,7 @@ const FEATURES: { key: keyof Settings; label: string; description: string; super
   { key: 'contributions_open', label: 'Contributions form', description: 'Allow users to submit archive material' },
   { key: 'support_open', label: 'Support Us page', description: 'Show the live page instead of an In Development placeholder', superOnly: true },
   { key: 'community_open', label: 'Articles & Testimonials', description: 'Show the live Community page and articles instead of an In Development placeholder', superOnly: true },
+  { key: 'contact_open', label: 'Contact form', description: 'Open the /contact form (messages are emailed to the project mailbox). Turn on only once mail settings are tested', superOnly: true },
   { key: 'legal_open', label: 'Privacy Notice & Terms', description: 'Publish the /privacy and /terms pages. While off, only you (signed in with 2FA) can see them, as a preview', superOnly: true },
 ]
 

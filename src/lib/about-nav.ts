@@ -6,6 +6,7 @@ export type AboutItem = { href: string; label: string; description: string; badg
 
 const DEFS = [
   { flag: 'about_open', href: '/about', label: 'About', description: 'What the Registry is and how it works' },
+  { flag: 'help_open', href: '/help', label: 'Help', description: 'Deleting your account, appeals and reporting a member' },
   { flag: 'contact_open', href: '/contact', label: 'Contact Us', description: 'Get in touch through the contact form' },
   { flag: 'legal_open', href: '/privacy', label: 'Privacy Notice', description: 'What data we hold, and why' },
   { flag: 'legal_open', href: '/terms', label: 'Terms of Use', description: 'The rules for using the site and contributing' },
@@ -18,7 +19,7 @@ const DEFS = [
  */
 export async function getAboutItems(): Promise<AboutItem[]> {
   const supabase = await createSupabaseServerClient()
-  const { data } = await supabase.from('site_settings').select('about_open, contact_open, legal_open').maybeSingle()
+  const { data } = await supabase.from('site_settings').select('about_open, help_open, contact_open, legal_open').maybeSingle()
   const flags = (data ?? {}) as Record<string, boolean | undefined>
   const anyOff = DEFS.some(d => !flags[d.flag])
   const preview = anyOff ? (IS_LOCAL_DEV || await canPreviewLockedPages()) : false

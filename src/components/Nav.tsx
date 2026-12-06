@@ -57,7 +57,7 @@ const sections: NavSection[] = [
 export default function Nav({ aboutItems = [] }: { aboutItems?: NavItem[] }) {
   const pathname = usePathname()
   const allSections: NavSection[] = aboutItems.length > 0
-    ? [...sections, { label: 'About', basePath: '/about', matchPaths: ['/contact', '/privacy', '/terms'], items: aboutItems }]
+    ? [...sections, { label: 'About', basePath: '/about', matchPaths: ['/help', '/contact', '/privacy', '/terms'], items: aboutItems }]
     : sections
   const [user, setUser] = useState<User | null>(null)
   const [openSection, setOpenSection] = useState<string | null>(null)

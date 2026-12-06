@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { getAboutItems } from '@/lib/about-nav'
 
-/** Tab bar shown at the top of the About, Contact, Privacy and Terms pages so they can be navigated as one section. */
+/** Tab bar shown at the top of the About, Help, Contact, Privacy and Terms pages so they can be navigated as one section. */
 export default async function AboutSubnav({ current }: { current: string }) {
   const items = await getAboutItems()
   if (items.length < 2) return null

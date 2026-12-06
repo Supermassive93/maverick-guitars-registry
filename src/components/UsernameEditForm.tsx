@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { createSupabaseBrowserClient } from '@/lib/supabase-browser'
 
 const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,20}$/
 
@@ -16,7 +15,8 @@ const inputStyle: React.CSSProperties = {
   width: '200px',
 }
 
-export default function UsernameEditForm({ userId, currentUsername }: { userId: string; currentUsername: string }) {
+// userId is accepted for the caller's convenience; the server route takes the user from the session
+export default function UsernameEditForm({ currentUsername }: { userId?: string; currentUsername: string }) {
   const [editing, setEditing] = useState(false)
   const [displayedUsername, setDisplayedUsername] = useState(currentUsername)
   const [value, setValue] = useState(currentUsername)
@@ -45,11 +45,13 @@ export default function UsernameEditForm({ userId, currentUsername }: { userId: 
 
     setSaving(true)
     setError('')
-    const supabase = createSupabaseBrowserClient()
-    const { error: updateError } = await supabase
-      .from('profiles')
-      .update({ username: value.toLowerCase() })
-      .eq('id', userId)
+    const res = await fetch('/api/account/username', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: value.toLowerCase() }),
+    })
+    const result = await res.json().catch(() => ({}))
+    const updateError = res.ok ? null : { message: result.error ?? 'Could not change your username.' }
 
     setSaving(false)
     if (updateError) {

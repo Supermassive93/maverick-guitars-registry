@@ -7,6 +7,7 @@ import SignOutButton from '@/components/SignOutButton'
 import UsernameEditForm from '@/components/UsernameEditForm'
 import SiteSettingsPanel from '@/components/SiteSettingsPanel'
 import DeleteAccountSection from '@/components/DeleteAccountSection'
+import { claimUsername } from '@/lib/username-rules'
 
 export default async function ProfileContent({ showAdminTools = false }: { showAdminTools?: boolean }) {
   const supabase = await createSupabaseServerClient()
@@ -20,7 +21,15 @@ export default async function ProfileContent({ showAdminTools = false }: { showA
     .single()
 
   const profile = profileRaw as { username: string | null; role: string | null } | null
-  const username = profile?.username ?? 'unknown'
+  let username = profile?.username ?? 'unknown'
+  // New members: the sign-up trigger leaves the username empty, so apply the one they chose at registration
+  // (carried in their sign-up data) through the same checked path as any username change.
+  if (!profile?.username) {
+    const wanted = user.user_metadata?.username
+    if (typeof wanted === 'string') {
+      try { if (await claimUsername(user.id, wanted.trim().toLowerCase())) username = wanted.trim().toLowerCase() } catch { /* leave unset; they can pick one below */ }
+    }
+  }
   const role = profile?.role ?? 'user'
   const isSuperAdmin = role === 'super_admin'
 

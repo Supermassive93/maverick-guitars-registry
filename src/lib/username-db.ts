@@ -1,5 +1,5 @@
 // Server-only. Talks to Postgres as the restricted `username_service` role, which can run
-// exactly two functions (get_email_from_username, is_username_available) and nothing else.
+// four functions (get_email_from_username, is_username_available, is_username_reserved, set_username_checked) and nothing else.
 // Never import this from a client component.
 import postgres from 'postgres'
 
@@ -22,5 +22,16 @@ export async function resolveEmailFromUsername(username: string): Promise<string
 
 export async function isUsernameAvailable(username: string): Promise<boolean> {
   const rows = await db()`select public.is_username_available(${username}) as ok`
+  return rows[0]?.ok === true
+}
+
+export async function isUsernameReserved(hash: string): Promise<boolean> {
+  const rows = await db()`select public.is_username_reserved(${hash}) as reserved`
+  return rows[0]?.reserved === true
+}
+
+// Only call with a user id taken from a verified session. Returns false if the name is invalid or taken.
+export async function setUsernameChecked(userId: string, username: string): Promise<boolean> {
+  const rows = await db()`select public.set_username_checked(${userId}::uuid, ${username}) as ok`
   return rows[0]?.ok === true
 }

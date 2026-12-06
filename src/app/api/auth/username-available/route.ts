@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { isUsernameAvailable } from '@/lib/username-db'
+import { usernameIsFree } from '@/lib/username-rules'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
 
 const USERNAME_REGEX = /^[a-zA-Z0-9_-]{3,20}$/
@@ -16,8 +16,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    // Deliberately returns ONLY a boolean — never an email, id or any profile data.
-    return NextResponse.json({ available: await isUsernameAvailable(username.toLowerCase()) })
+    // Deliberately returns ONLY a boolean (taken and reserved look identical) — never an email, id or profile data.
+    return NextResponse.json({ available: await usernameIsFree(username.toLowerCase()) })
   } catch {
     return NextResponse.json({ error: 'Service unavailable' }, { status: 503 })
   }

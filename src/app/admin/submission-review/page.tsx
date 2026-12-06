@@ -20,7 +20,7 @@ export default async function AdminPage() {
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
   if (aal?.currentLevel !== 'aal2') redirect('/admin/mfa')
 
-  const [{ data: pending }, { data: recent }, refMap] = await Promise.all([
+  const [{ data: pending }, { data: recent }, refMap, { data: holds }] = await Promise.all([
     db
       .from('guitars')
       .select(`${GUITAR_PUBLIC_COLUMNS}, model_specifications(model)`)
@@ -33,6 +33,7 @@ export default async function AdminPage() {
       .order('last_updated', { ascending: false })
       .limit(20),
     getRefValues(),
+    db.rpc('admin_list_holds'),
   ])
 
   // Private fields (admin notes) come through an admin-only function, never the public columns
@@ -48,6 +49,7 @@ export default async function AdminPage() {
       pending={((pending ?? []) as unknown as Guitar[]).map(withNotes)}
       recent={((recent ?? []) as unknown as Guitar[]).map(withNotes)}
       refMap={refMap}
+      held={((holds ?? []) as { guitar_id: string | null }[]).flatMap(h => (h.guitar_id ? [h.guitar_id] : []))}
     />
   )
 }

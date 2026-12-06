@@ -49,6 +49,7 @@ export default function AccountControls() {
   const [db] = useState(() => createSupabaseBrowserClient() as unknown as SupabaseClient)
   const [search, setSearch] = useState('')
   const [accounts, setAccounts] = useState<Account[]>([])
+  const [held, setHeld] = useState<Set<string>>(new Set())
   const [log, setLog] = useState<LogRow[]>([])
   const [openId, setOpenId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
@@ -66,9 +67,11 @@ export default function AccountControls() {
   const fetchAll = useCallback((q: string) => Promise.all([
     db.rpc('admin_list_accounts', { p_search: q || null }),
     db.from('admin_actions').select('id, created_at, action, reason_code, note, note_redacted_at').order('created_at', { ascending: false }).limit(15),
+    db.rpc('admin_list_holds'),
   ]), [db])
 
-  const apply = useCallback(([accs, rows]: Awaited<ReturnType<typeof fetchAll>>) => {
+  const apply = useCallback(([accs, rows, holds]: Awaited<ReturnType<typeof fetchAll>>) => {
+    setHeld(new Set(((holds.data ?? []) as { user_id: string | null }[]).flatMap(h => (h.user_id ? [h.user_id] : []))))
     if (accs.error) setMessage({ text: accs.error.message, ok: false })
     setAccounts((accs.data ?? []) as Account[])
     setLog((rows.data ?? []) as LogRow[])
@@ -161,6 +164,7 @@ export default function AccountControls() {
                   <p style={{ ...mono, fontSize: '12px', color: '#f0ede8' }}>{a.username ?? '(no username)'} <span style={{ color: '#5c5a57' }}>· {a.email}</span></p>
                   <p style={{ ...mono, fontSize: '10px', color: '#5c5a57', marginTop: '2px' }}>
                     {a.role === 'super_admin' ? 'Super admin (cannot be moderated here)' : `Joined ${new Date(a.created_at).toLocaleDateString('en-GB')}`}
+                    {held.has(a.id) ? ' · LEGAL HOLD (cannot be erased)' : ''}
                     {a.deletion_scheduled_for ? ` · deletion scheduled ${new Date(a.deletion_scheduled_for).toLocaleDateString('en-GB')}` : ''}
                     {a.account_status === 'active' && (!a.can_submit || !a.can_contribute || !a.can_upload) ? ' · restricted' : ''}
                   </p>

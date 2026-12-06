@@ -8,11 +8,13 @@ import { getModelName } from '@/lib/types'
 import { r } from '@/lib/ref-values'
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser'
 import { useRouter } from 'next/navigation'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
 interface Props {
   pending: Guitar[]
   recent: Guitar[]
   refMap: RefMap
+  held: string[]
 }
 
 function formatMgrId(id: number) {
@@ -30,11 +32,28 @@ function Row({ label, value }: { label: string; value?: string | number | string
   )
 }
 
-function GuitarPanel({ guitar, refMap, onAction }: { guitar: Guitar; refMap: RefMap; onAction: () => void }) {
+function GuitarPanel({ guitar, refMap, held, onAction }: { guitar: Guitar; refMap: RefMap; held: boolean; onAction: () => void }) {
   const [open, setOpen] = useState(false)
+  const [holdNote, setHoldNote] = useState('')
   const [adminNotes, setAdminNotes] = useState(guitar.admin_notes ?? '')
   const [loading, setLoading] = useState(false)
   const [msg, setMsg] = useState('')
+
+  // Quarantine = ban the member + legal hold on the account and this submission (nothing can be approved, rejected or deleted).
+  // Photos stay exactly where they are. See docs-private/runbooks/ABUSE-RUNBOOK.md.
+  async function quarantine(release: boolean) {
+    if (!holdNote.trim()) { setMsg('A note is required.'); return }
+    if (!release && !window.confirm('Quarantine this submission? The member is banned immediately and nothing about them or this submission can be deleted until you release the hold.')) return
+    setLoading(true)
+    const supabase = createSupabaseBrowserClient() as unknown as SupabaseClient
+    const { error } = release
+      ? await supabase.rpc('admin_release_hold', { p_target: guitar.user_id ?? null, p_guitar: guitar.id, p_note: holdNote })
+      : await supabase.rpc('admin_quarantine', { p_target: guitar.user_id ?? null, p_guitar: guitar.id, p_note: holdNote })
+    setLoading(false)
+    if (error) { setMsg('Error: ' + error.message); return }
+    setHoldNote(''); setMsg(release ? 'Hold released.' : 'Quarantined. The member is banned and the submission is on hold.')
+    setTimeout(onAction, 800)
+  }
 
   async function act(status: 'Approved' | 'Rejected') {
     setLoading(true)
@@ -143,7 +162,17 @@ function GuitarPanel({ guitar, refMap, onAction }: { guitar: Guitar; refMap: Ref
             </div>
           </div>
 
-          {guitar.status === 'Pending' && (
+          {held && (
+            <div className="pt-4 border-t border-red-900 space-y-2">
+              <p className="text-sm text-red-400 font-medium">QUARANTINED — legal hold. Do not approve, reject or delete. Follow the abuse runbook.</p>
+              <textarea value={holdNote} onChange={e => setHoldNote(e.target.value)} rows={2} placeholder="Note for releasing the hold (required, goes in the audit log)"
+                className="w-full bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-white text-sm focus:outline-none focus:border-zinc-500 resize-none" />
+              {msg && <p className="text-sm text-zinc-400">{msg}</p>}
+              <button onClick={() => quarantine(true)} disabled={loading} className="px-4 py-2 border border-zinc-600 text-zinc-300 text-sm rounded disabled:opacity-50">Release hold</button>
+            </div>
+          )}
+
+          {guitar.status === 'Pending' && !held && (
             <div className="pt-4 border-t border-zinc-800 space-y-3">
               <div>
                 <label className="block text-sm text-zinc-500 mb-1">Admin notes (optional)</label>
@@ -172,6 +201,12 @@ function GuitarPanel({ guitar, refMap, onAction }: { guitar: Guitar; refMap: Ref
                   Reject
                 </button>
               </div>
+              <div className="pt-3 mt-1 border-t border-zinc-800 space-y-2">
+                <p className="text-xs text-zinc-500">Suspected illegal content? Do not press Reject. Quarantine bans the member, keeps every file, and blocks deletion.</p>
+                <textarea value={holdNote} onChange={e => setHoldNote(e.target.value)} rows={2} placeholder="What you found and when (required, goes in the audit log)"
+                  className="w-full bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-white text-sm focus:outline-none focus:border-zinc-500 resize-none" />
+                <button onClick={() => quarantine(false)} disabled={loading} className="px-4 py-2 bg-red-900 hover:bg-red-800 text-white text-sm rounded disabled:opacity-50">Quarantine (suspected illegal content)</button>
+              </div>
             </div>
           )}
         </div>
@@ -180,7 +215,7 @@ function GuitarPanel({ guitar, refMap, onAction }: { guitar: Guitar; refMap: Ref
   )
 }
 
-export default function AdminDashboard({ pending, recent, refMap }: Props) {
+export default function AdminDashboard({ pending, recent, refMap, held }: Props) {
   const router = useRouter()
   const [tab, setTab] = useState<'pending' | 'recent'>('pending')
 
@@ -231,6 +266,7 @@ export default function AdminDashboard({ pending, recent, refMap }: Props) {
               key={g.id}
               guitar={g}
               refMap={refMap}
+              held={held.includes(g.id)}
               onAction={() => router.refresh()}
             />
           ))}

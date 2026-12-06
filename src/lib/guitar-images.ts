@@ -10,6 +10,12 @@ export async function requireAdmin(supabase: SupabaseClient) {
   return data === true
 }
 
+/** True if a legal hold is on this guitar (admin session only). Photos under a hold must not be published or deleted. */
+export async function isGuitarHeld(supabase: SupabaseClient, guitarId: string) {
+  const { data } = await supabase.rpc('admin_list_holds')
+  return ((data ?? []) as { guitar_id: string | null }[]).some(h => h.guitar_id === guitarId)
+}
+
 type GuitarImageRows = {
   image_urls: string[] | null
   primary_image_url: string | null

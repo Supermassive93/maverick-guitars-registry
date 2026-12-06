@@ -226,6 +226,24 @@ export default async function ProfileContent({ showAdminTools = false }: { showA
               <span style={{ color: '#c8a96e' }}>→</span>
               Review submissions
             </Link>
+            <Link
+              href="/admin/accounts"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '8px',
+                color: '#f0ede8',
+                fontSize: '13px',
+                fontFamily: 'var(--font-dm-mono)',
+                textDecoration: 'none',
+                padding: '10px 16px',
+                border: '1px solid rgba(200,169,110,0.25)',
+                background: 'rgba(200,169,110,0.05)',
+              }}
+            >
+              <span style={{ color: '#c8a96e' }}>→</span>
+              Account controls
+            </Link>
           </div>
 
           <p style={{

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { rateLimit, clientIp } from '@/lib/rate-limit'
 import { IS_LOCAL_DEV } from '@/lib/config'
@@ -39,6 +40,14 @@ export async function POST(request: NextRequest) {
     // Fail closed: if the switch can't be read, or is off, refuse
     if ((settings as { submissions_open: boolean } | null)?.submissions_open !== true) {
       return fail('Submissions are currently closed.', 403)
+    }
+
+    // A signed-in member whose account is suspended, banned or locked from uploads may not upload
+    // (enforced here and in the database function; guests are handled by the switch above)
+    const { data: { user } } = await supabase.auth.getUser()
+    if (user) {
+      const { data: allowed } = await (supabase as unknown as SupabaseClient).rpc('account_allows', { fn: 'upload' })
+      if (allowed !== true) return fail('Your account is not currently able to upload photos.', 403)
     }
   }
 

@@ -30,3 +30,4 @@ Thumbs.db
 
 # Private planning notes (repo is PUBLIC - never commit these)
 /docs-private/
+scripts/.thumb-preview/

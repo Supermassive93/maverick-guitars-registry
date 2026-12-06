@@ -1092,7 +1092,7 @@ export default function SubmitForm({ silhouetteFiles }: { silhouetteFiles: strin
                       transition: 'border-color 0.15s',
                     }}>
                       {slot.preview ? (
-                        // eslint-disable-next-line @next/next/no-img-element
+                        // eslint-disable-next-line @next/next/no-img-element, no-restricted-syntax
                         <img src={slot.preview} alt={slot.position} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                       ) : (
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: '6px', padding: '8px', textAlign: 'center' }}>

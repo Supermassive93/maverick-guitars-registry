@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { TilePhoto } from '@/components/Photo'
 import { createSupabaseServerClient } from '@/lib/supabase-server'
 import type { Guitar } from '@/lib/types'
 import { getModelName } from '@/lib/types'
@@ -102,7 +103,7 @@ export default async function ProfileContent({ showAdminTools = false }: { showA
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
           {guitar.primary_image_url
-            ? <img src={guitar.primary_image_url} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            ? <TilePhoto fullUrl={guitar.primary_image_url} alt="" />
             : <span style={{ color: '#2a2a2a', fontSize: '18px' }}>♦</span>
           }
         </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { TilePhoto, FullPhoto } from '@/components/Photo'
 import { DECK_CSS } from '@/lib/deck-css'
 import {
   GENERATION_NAMES, MODELS, withArticle, MODEL_MAP, WIZARD_VERSION, getQuestion, resolve,
@@ -67,8 +68,7 @@ function Tile({ label, image, glyph, selected, zoomable, large, onClick }: {
             {glyph ? (
               <span style={{ fontFamily: 'var(--font-bebas)', fontSize: large ? '120px' : '96px', color: '#c8a96e', lineHeight: 1 }}>{glyph}</span>
             ) : !missing && image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={image} alt={label} onError={() => setMissing(true)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <TilePhoto fullUrl={image} alt={label} onError={() => setMissing(true)} />
             ) : (
               <span style={{ ...mono, fontSize: '10px', letterSpacing: '1px', textTransform: 'uppercase', color: '#3a3835', padding: '8px', textAlign: 'center' }}>
                 Image coming
@@ -86,8 +86,7 @@ function Tile({ label, image, glyph, selected, zoomable, large, onClick }: {
       </div>
       {zoom && image && (
         <div onClick={() => setZoom(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'zoom-out' }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={image} alt={label} style={{ maxWidth: '90vw', maxHeight: '90vh' }} />
+          <FullPhoto url={image} alt={label} style={{ width: 'auto', maxWidth: '90vw', maxHeight: '90vh' }} />
         </div>
       )}
     </>

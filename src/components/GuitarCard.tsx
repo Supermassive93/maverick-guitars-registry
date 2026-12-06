@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { TilePhoto } from '@/components/Photo'
 import type { Guitar, RefMap } from '@/lib/types'
 import { getModelName } from '@/lib/types'
 import { r } from '@/lib/ref-values'
@@ -57,12 +58,7 @@ export default function GuitarCard({ guitar, refMap }: Props) {
       {/* Image */}
       <div style={{ aspectRatio: '1', background: '#1e1e1e', position: 'relative', overflow: 'hidden' }}>
         {guitar.primary_image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={guitar.primary_image_url}
-            alt={`${modelName} ${guitar.serial ?? ''}`}
-            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-          />
+          <TilePhoto fullUrl={guitar.primary_image_url} alt={`${modelName} ${guitar.serial ?? ''}`} />
         ) : (
           <div style={{
             width: '100%', height: '100%',

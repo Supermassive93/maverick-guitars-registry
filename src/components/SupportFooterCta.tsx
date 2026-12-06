@@ -30,7 +30,7 @@ export default async function SupportFooterCta() {
 
         {/* Buy Me a Coffee's own button image (plain <img>: it's their hosted asset, not ours to optimise) */}
         <a href={BUY_ME_A_COFFEE_URL} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', lineHeight: 0 }}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {/* eslint-disable-next-line @next/next/no-img-element, no-restricted-syntax */}
           <img
             src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png"
             alt="Buy Me a Coffee"

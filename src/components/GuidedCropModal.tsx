@@ -240,6 +240,8 @@ export default function GuidedCropModal({ file, position, silhouetteUrl, onConfi
       >
         {/* Photo layer */}
         {imgSrc && imgRef.current && (
+          // Local crop preview of the member's own file (a blob), not a published photo
+          // eslint-disable-next-line @next/next/no-img-element, no-restricted-syntax
           <img
             src={imgSrc}
             alt=""

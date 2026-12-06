@@ -101,7 +101,7 @@ function MfaForm() {
               1. Open Microsoft Authenticator and add an account (choose “Other account”), then scan this QR code.
             </p>
             {qr && (
-              // eslint-disable-next-line @next/next/no-img-element
+              // eslint-disable-next-line @next/next/no-img-element, no-restricted-syntax
               <img src={qr} alt="2FA QR code" className="mx-auto bg-white p-2 rounded" width={200} height={200} />
             )}
             <p className="text-zinc-400 text-sm">

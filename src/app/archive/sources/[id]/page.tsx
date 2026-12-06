@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { TilePhoto } from '@/components/Photo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import ReactMarkdown from 'react-markdown'
@@ -34,7 +35,7 @@ const navLinkStyle: React.CSSProperties = {
   fontSize: '13px', fontFamily: 'var(--font-dm-mono)', letterSpacing: '0.5px',
 }
 
-type SourceImage = { id: string; page_number: number | null; image_url: string; caption: string | null }
+type SourceImage = { id: string; page_number: number | null; image_url: string; thumb_url: string | null; caption: string | null }
 type SourceDocument = { id: string; label: string; file_url: string }
 
 export default async function SourcePage({ params }: { params: Promise<{ id: string }> }) {
@@ -50,7 +51,7 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
   ])
   if (!sourceRaw) notFound()
   const source = sourceRaw as SourceMaterial
-  const images = (imagesRaw ?? []) as SourceImage[]
+  const images = (imagesRaw ?? []) as unknown as SourceImage[]
   const documents = (documentsRaw ?? []) as SourceDocument[]
 
   const ordered = await getOrderedSources()
@@ -184,11 +185,11 @@ export default async function SourcePage({ params }: { params: Promise<{ id: str
                 rel="noopener noreferrer"
                 style={{ display: 'block', background: '#161616' }}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={img.image_url}
+                <TilePhoto
+                  thumbUrl={img.thumb_url}
+                  fullUrl={img.image_url}
                   alt={img.caption ?? `${source.title}${img.page_number ? ` — page ${img.page_number}` : ''}`}
-                  style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover', display: 'block' }}
+                  style={{ height: 'auto', aspectRatio: '4/3' }}
                 />
                 <div style={{ padding: '8px 10px', fontFamily: 'var(--font-dm-mono)', fontSize: '10px', color: '#5c5a57' }}>
                   {img.caption ?? (img.page_number ? `Page ${img.page_number}` : 'Reference photo')}

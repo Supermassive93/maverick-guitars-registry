@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation'
+import { FullPhoto } from '@/components/Photo'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '@/lib/supabase'
 import { getRefValues, r } from '@/lib/ref-values'
@@ -143,12 +144,12 @@ export default async function GuitarPage({ params }: { params: Promise<{ mgr_id:
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {images.length > 0 ? (
             images.map((url, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
+              <FullPhoto
                 key={i}
-                src={url}
+                url={url}
                 alt={`${modelName} photo ${i + 1}`}
-                style={{ width: '100%', border: '1px solid rgba(255,255,255,0.08)', display: 'block' }}
+                priority={i === 0}
+                style={{ border: '1px solid rgba(255,255,255,0.08)' }}
               />
             ))
           ) : (

@@ -1,4 +1,5 @@
 import { createSupabaseServerClient } from '@/lib/supabase-server'
+import { TilePhoto } from '@/components/Photo'
 import type { Metadata } from 'next'
 import type { SourceMaterial } from '@/lib/types'
 import Link from 'next/link'
@@ -206,7 +207,7 @@ export default async function ArchivePage() {
                       background: '#111', marginBottom: '1rem',
                       overflow: 'hidden',
                     }}>
-                      <img src={item.thumbnail_url} alt={item.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      <TilePhoto fullUrl={item.thumbnail_url} alt={item.title} />
                     </div>
                   )}
                   <div style={{

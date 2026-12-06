@@ -14,7 +14,7 @@ export default function RegistryStats({ count }: Props) {
     }}>
       <StatItem value={String(count)} label="Guitars registered" />
       <StatItem value="22" label="Models documented" />
-      <StatItem value="1998–2006" label="Production years" />
+      <StatItem value="1998–2007" label="Production years" />
     </div>
   )
 }

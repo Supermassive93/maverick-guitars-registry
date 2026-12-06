@@ -76,7 +76,7 @@ export default async function RegistryPage({ searchParams }: { searchParams: Pro
           <p style={{
             maxWidth: '560px', color: '#9e9b96', fontSize: '16px', lineHeight: 1.7, marginBottom: '40px',
           }}>
-            The community registry, identification guide and archive for Maverick Guitars — the British-designed guitar brand active 1998–2006. Document your instrument. Preserve the history.
+            The community registry, identification guide and archive for Maverick Guitars — the British-designed guitar brand active 1998–2007. Document your instrument. Preserve the history.
           </p>
           <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
             <a href="#registry" style={{

@@ -37,7 +37,7 @@ const dmMono = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.maverickguitars.org'),
   title: 'Maverick Guitars Registry',
-  description: 'The community registry, identification guide and archive for Maverick Guitars — the British guitar brand active 1998–2006.',
+  description: 'The community registry, identification guide and archive for Maverick Guitars — the British guitar brand active 1998–2007.',
   alternates: {
     canonical: 'https://www.maverickguitars.org',
   },

@@ -13,7 +13,12 @@ const TOPICS: Record<string, string> = {
   privacy: 'Privacy or data request',
   problem: 'Problem with the site',
   other: 'Something else',
+  report_user: 'Report a member / request a ban',
+  account_request: 'Account deletion request or appeal',
 }
+// Topics that are about a specific account. The username is required so we can find it.
+const ACCOUNT_TOPICS: Record<string, string> = { report_user: 'Member being reported', account_request: 'Account username' }
+const USERNAME_GIVEN = /^[A-Za-z0-9_-]{3,30}$/
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
 
@@ -50,6 +55,10 @@ export async function POST(request: Request) {
   let replyTo = typeof body.replyEmail === 'string' ? body.replyEmail.trim().toLowerCase() : ''
 
   if (!topicLabel) return fail('Please choose a topic.', 400)
+  const topicKey = typeof body.topic === 'string' ? body.topic : ''
+  const aboutRaw = typeof body.aboutUsername === 'string' ? body.aboutUsername.trim().replace(/^@/, '') : ''
+  const aboutLabel = ACCOUNT_TOPICS[topicKey]
+  if (aboutLabel && !USERNAME_GIVEN.test(aboutRaw)) return fail('Please enter the username (3–30 letters, numbers, _ or -).', 400)
   if (message.length < 10) return fail('Please write a little more (at least 10 characters).', 400)
   if (message.length > 4000) return fail('Your message is too long (4,000 characters maximum).', 400)
   if ((message.match(/https?:\/\//gi) ?? []).length > 2) return fail('Please include no more than two links.', 400)
@@ -68,7 +77,13 @@ export async function POST(request: Request) {
     if (!replyTo && user.email) replyTo = user.email
   }
 
-  const sent = await sendContactMail({ topicLabel, message, replyTo: replyTo || undefined, signedInAs })
+  // Appeals and deletion requests need a way to reply (banned members cannot sign in)
+  if (topicKey === 'account_request' && !replyTo) return fail('Please give the email address on the account so we can reply.', 400)
+
+  const sent = await sendContactMail({
+    topicLabel, message, replyTo: replyTo || undefined, signedInAs,
+    ...(aboutLabel ? { aboutUsername: { label: aboutLabel, value: aboutRaw } } : {}),
+  })
   if (!sent) return fail('Sorry, we could not send your message right now. Please try again later.', 502)
 
   return NextResponse.json({ ok: true })

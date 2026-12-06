@@ -5,6 +5,7 @@ export async function sendContactMail(opts: {
   message: string
   replyTo?: string
   signedInAs?: string
+  aboutUsername?: { label: string; value: string }
 }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY
   const inbox = process.env.CONTACT_INBOX
@@ -16,6 +17,7 @@ export async function sendContactMail(opts: {
     `Topic: ${opts.topicLabel}`,
     `Reply to: ${opts.replyTo ?? '(none given — cannot reply)'}`,
     `Signed in as: ${opts.signedInAs ?? '(not signed in)'}`,
+    ...(opts.aboutUsername ? [`${opts.aboutUsername.label}: ${opts.aboutUsername.value}`] : []),
     '',
     opts.message,
   ].join('\n')

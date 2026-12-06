@@ -16,6 +16,8 @@ const TOPICS = [
   { value: 'copyright', label: 'Copyright or take-down request' },
   { value: 'privacy', label: 'Privacy or data request' },
   { value: 'problem', label: 'Problem with the site' },
+  { value: 'report_user', label: 'Report a member / request a ban' },
+  { value: 'account_request', label: 'Account deletion request or appeal' },
   { value: 'other', label: 'Something else' },
   { value: 'register', label: "I'd like to register a guitar" },
   { value: 'contribute', label: "I'd like to contribute archive material" },
@@ -34,6 +36,7 @@ export default function ContactForm({ signedIn, registrationOpen, submissionsOpe
   const [topic, setTopic] = useState('general')
   const [message, setMessage] = useState('')
   const [replyEmail, setReplyEmail] = useState('')
+  const [aboutUsername, setAboutUsername] = useState('')
   const [website, setWebsite] = useState('') // honeypot: hidden from people, bots fill it in
   const [captcha, setCaptcha] = useState<string | null>(null)
   const [captchaReset, setCaptchaReset] = useState(0)
@@ -48,7 +51,7 @@ export default function ContactForm({ signedIn, registrationOpen, submissionsOpe
       const res = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, message, replyEmail, website, captchaToken: captcha }),
+        body: JSON.stringify({ topic, message, replyEmail, aboutUsername, website, captchaToken: captcha }),
       })
       if (res.ok) { setState('sent'); return }
       const data = await res.json().catch(() => null)
@@ -60,6 +63,8 @@ export default function ContactForm({ signedIn, registrationOpen, submissionsOpe
     setCaptchaReset(n => n + 1)
   }
 
+  const aboutAccount = topic === 'report_user' || topic === 'account_request'
+  const emailRequired = topic === 'account_request' && !signedIn
   const guide = topic === 'register' || topic === 'contribute'
   const forGuitar = topic === 'register'
   const targetOpen = forGuitar ? submissionsOpen : contributionsOpen
@@ -130,6 +135,18 @@ export default function ContactForm({ signedIn, registrationOpen, submissionsOpe
             </div>
           ) : (
             <>
+          {aboutAccount && (
+            <div>
+              <label style={labelStyle}>{topic === 'report_user' ? 'Username of the member (required)' : 'Your account username (required)'}</label>
+              <input value={aboutUsername} onChange={e => setAboutUsername(e.target.value)} required maxLength={30}
+                autoComplete="off" spellCheck={false} style={inputStyle} />
+              <p style={{ color: '#5c5a57', fontSize: '12px', fontFamily: 'var(--font-dm-mono)', lineHeight: 1.6, marginTop: '8px' }}>
+                {topic === 'report_user'
+                  ? 'Tell us what happened and include links or details that help us check. We use this only to review the report, and we may not be able to tell you the outcome.'
+                  : 'Use this for a deletion request if you cannot sign in, or to appeal a suspension, ban or scheduled deletion. We only act on requests we can match to the email address on the account.'}
+              </p>
+            </div>
+          )}
           <div>
             <label style={labelStyle}>Message</label>
             <textarea
@@ -145,8 +162,8 @@ export default function ContactForm({ signedIn, registrationOpen, submissionsOpe
             </p>
           ) : (
             <div>
-              <label style={labelStyle}>Your email (only if you&apos;d like a reply)</label>
-              <input type="email" value={replyEmail} onChange={e => setReplyEmail(e.target.value)} autoComplete="email" style={inputStyle} />
+              <label style={labelStyle}>{emailRequired ? 'Email address on the account (required)' : "Your email (only if you'd like a reply)"}</label>
+              <input type="email" value={replyEmail} onChange={e => setReplyEmail(e.target.value)} required={emailRequired} autoComplete="email" style={inputStyle} />
             </div>
           )}
 

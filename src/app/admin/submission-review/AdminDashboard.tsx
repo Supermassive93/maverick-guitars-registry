@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { TilePhoto } from '@/components/Photo'
+import { isPendingRef } from '@/lib/pending-images'
 import type { Guitar, RefMap } from '@/lib/types'
 import { getModelName } from '@/lib/types'
 import { r } from '@/lib/ref-values'
@@ -36,6 +38,17 @@ function GuitarPanel({ guitar, refMap, onAction }: { guitar: Guitar; refMap: Ref
 
   async function act(status: 'Approved' | 'Rejected') {
     setLoading(true)
+    // Photos wait in private storage: publish them before approving, so an approved guitar never points at a private photo
+    if (status === 'Approved') {
+      const res = await fetch('/api/admin/guitars/publish-images', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guitarId: guitar.id }) })
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}))
+        setMsg('Photos could not be published, so nothing was approved: ' + (d.error ?? res.status))
+        setLoading(false)
+        return
+      }
+    }
     const supabase = createSupabaseBrowserClient()
     const { error } = await supabase
       .from('guitars')
@@ -50,6 +63,11 @@ function GuitarPanel({ guitar, refMap, onAction }: { guitar: Guitar; refMap: Ref
     if (error) {
       setMsg('Error: ' + error.message)
     } else {
+      if (status === 'Rejected') {
+        // Delete the rejected submission's private photos
+        await fetch('/api/admin/guitars/discard-images', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ guitarId: guitar.id }) })
+      }
       setMsg(status === 'Approved' ? 'Approved ✓' : 'Rejected ✗')
       setTimeout(onAction, 800)
     }
@@ -107,7 +125,22 @@ function GuitarPanel({ guitar, refMap, onAction }: { guitar: Guitar; refMap: Ref
             <Row label="Last price" value={guitar.last_price != null ? `£${guitar.last_price}` : null} />
             <Row label="Submission notes" value={guitar.submission_notes} />
             <Row label="Source URL" value={guitar.source_url} />
-            <Row label="Images" value={guitar.image_urls} />
+            <div className="py-2">
+              <p className="text-sm text-zinc-500 mb-2">Images</p>
+              <div className="flex flex-wrap gap-2">
+                {(guitar.image_urls ?? []).map((u, i) => {
+                  const pending = isPendingRef(u)
+                  const full = pending ? `/api/admin/pending-image?ref=${encodeURIComponent(u)}` : u
+                  const thumb = pending ? `${full}&thumb=1` : u
+                  return (
+                    <a key={i} href={full} target="_blank" rel="noopener noreferrer" style={{ display: 'block', width: '96px', height: '96px' }}>
+                      <TilePhoto thumbUrl={thumb} fullUrl={full} alt={`Submitted photo ${i + 1}`} />
+                    </a>
+                  )
+                })}
+                {!(guitar.image_urls ?? []).length && <span className="text-sm text-zinc-600">None</span>}
+              </div>
+            </div>
           </div>
 
           {guitar.status === 'Pending' && (

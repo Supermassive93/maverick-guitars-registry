@@ -58,7 +58,7 @@ export default function GuitarCard({ guitar, refMap }: Props) {
       {/* Image */}
       <div style={{ aspectRatio: '1', background: '#1e1e1e', position: 'relative', overflow: 'hidden' }}>
         {guitar.primary_image_url ? (
-          <TilePhoto fullUrl={guitar.primary_image_url} alt={`${modelName} ${guitar.serial ?? ''}`} />
+          <TilePhoto thumbUrl={guitar.primary_thumb_url} fullUrl={guitar.primary_image_url} alt={`${modelName} ${guitar.serial ?? ''}`} />
         ) : (
           <div style={{
             width: '100%', height: '100%',

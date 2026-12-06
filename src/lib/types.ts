@@ -74,6 +74,7 @@ export interface Guitar {
   verified_by: string | null
   image_urls: string[] | null
   primary_image_url: string | null
+  primary_thumb_url?: string | null
   status: GuitarStatus
   admin_notes: string | null
   submission_notes: string | null

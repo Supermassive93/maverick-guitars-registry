@@ -53,10 +53,10 @@ export default async function ProfileContent({ showAdminTools = false }: { showA
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const { data: guitarsRaw } = await supabase
     .from('guitars')
-    .select('id, mgr_id, model_id, serial, series, generation, status, date_submitted, primary_image_url, model_specifications(model)')
+    .select('id, mgr_id, model_id, serial, series, generation, status, date_submitted, primary_image_url, primary_thumb_url, model_specifications(model)')
     .eq('user_id', user.id)
     .order('date_submitted', { ascending: false })
-  const guitars = guitarsRaw as Guitar[] | null
+  const guitars = guitarsRaw as unknown as Guitar[] | null
 
   const pending  = (guitars ?? []).filter(g => g.status === 'Pending')
   const approved = (guitars ?? []).filter(g => g.status === 'Approved')
@@ -103,7 +103,7 @@ export default async function ProfileContent({ showAdminTools = false }: { showA
           display: 'flex', alignItems: 'center', justifyContent: 'center',
         }}>
           {guitar.primary_image_url
-            ? <TilePhoto fullUrl={guitar.primary_image_url} alt="" />
+            ? <TilePhoto thumbUrl={guitar.primary_thumb_url} fullUrl={guitar.primary_image_url} alt="" />
             : <span style={{ color: '#2a2a2a', fontSize: '18px' }}>♦</span>
           }
         </div>

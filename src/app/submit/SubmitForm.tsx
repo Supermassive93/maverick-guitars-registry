@@ -425,9 +425,11 @@ export default function SubmitForm({ silhouetteFiles }: { silhouetteFiles: strin
       const fd = new FormData()
       fd.append('image', slot.file)
       const res = await fetch('/api/upload-image', { method: 'POST', body: fd })
-      const data = await res.json()
-      if (!data.url) throw new Error(`Could not upload the "${slot.position}" photo — please try again.`)
-      result.set(slot.position, data.url)
+      const data = await res.json().catch(() => ({}))
+      if (res.status === 401) throw new Error('Please sign in to upload photos.')
+      // The server returns a private reference (the photo stays private until an admin approves the guitar)
+      if (!data.ref) throw new Error(data.error ?? `Could not upload the "${slot.position}" photo — please try again.`)
+      result.set(slot.position, data.ref)
     }
     return result
   }

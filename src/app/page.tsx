@@ -8,7 +8,7 @@ export const revalidate = 60
 async function getGuitars(modelFilter?: string): Promise<Guitar[]> {
   let query = supabase
     .from('guitars')
-    .select('id, mgr_id, model_id, serial, serial_number_only, series, generation, factory_colour, last_known_city, last_known_country, specification_source, registered_by, primary_image_url, status, model_specifications(model)')
+    .select('id, mgr_id, model_id, serial, serial_number_only, series, generation, factory_colour, last_known_city, last_known_country, specification_source, registered_by, primary_image_url, primary_thumb_url, status, model_specifications(model)')
     .in('status', ['Approved', 'Pre-populated'])
     .order('serial_number_only', { ascending: true, nullsFirst: false })
 
@@ -24,7 +24,7 @@ async function getGuitars(modelFilter?: string): Promise<Guitar[]> {
 
   const { data, error } = await query
   if (error) { console.error(error); return [] }
-  return data as Guitar[]
+  return data as unknown as Guitar[]
 }
 
 export default async function RegistryPage({ searchParams }: { searchParams: Promise<{ model?: string }> }) {

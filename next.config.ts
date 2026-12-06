@@ -4,7 +4,7 @@ const isDev = process.env.NODE_ENV === "development";
 
 // ── Content Security Policy ────────────────────────────────────────────────
 // Allow-list of everything the site legitimately loads:
-//   Turnstile (bot check) · Supabase (API/auth) · imgbb (guitar + archive photos) · Buy Me a Coffee (button image)
+//   Turnstile (bot check) · Supabase (API/auth) · Supabase Storage (guitar + archive photos) · Buy Me a Coffee (button image)
 // Vercel Analytics is served from our own origin (/_vercel/insights), so 'self' covers it.
 // 'unsafe-inline' is needed for Next's inline bootstrap scripts and the inline styles used across the UI;
 // a nonce-based policy would be stricter and is a possible later upgrade.
@@ -14,7 +14,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://i.ibb.co https://cdn.buymeacoffee.com ${SUPABASE}`,
+  `img-src 'self' data: blob: https://cdn.buymeacoffee.com ${SUPABASE}`,
   "font-src 'self' data:",
   `connect-src 'self' ${SUPABASE} https://challenges.cloudflare.com${isDev ? " ws://localhost:* http://localhost:* https://va.vercel-scripts.com" : ""}`,
   "frame-src https://challenges.cloudflare.com",

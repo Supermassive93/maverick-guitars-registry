@@ -18,14 +18,24 @@ You may use the site for lawful, personal and research purposes. You must not: b
 
 ## 4. Accounts
 
-You must be at least [13/16] to create an account. Give accurate information, keep your password secure, and tell us if you think your account has been misused. You are responsible for activity on your account. We may suspend or close an account that breaks these terms or puts the site at risk.
+You must be at least [13/16] to create an account. Give accurate information, keep your password secure, and tell us if you think your account has been misused. You are responsible for activity on your account.
+
+**Usernames.** Choose a username that does not impersonate anyone or break the law. We may refuse or change a username. When an account is deleted, its username is reserved and cannot be used again.
+
+**Restrictions, suspension and bans.** If these terms are broken, or an account puts the site or its members at risk, we may, at our discretion: switch off particular functions for the account (such as submitting, contributing or uploading); **suspend** it (the member can sign in but cannot submit, contribute or upload); or **ban** it (the member can no longer sign in). We record the reason for each action. We will usually tell the member, unless the law or the safety of others stops us. [ADVICE NEEDED: grounds, procedure and notice.]
+
+**Deleting your account.** You may delete your account at any time from your profile. There is a 7-day grace period in which you can cancel (see our Privacy Notice for what happens to your data). Suspended members may delete their accounts. A banned member who wants their account deleted should use our contact form.
+
+**If we delete your account.** We may schedule an account for deletion, for example after a ban. We will email a notice to the address on the account, and the account holder has **7 days to appeal** through our contact form before it is erased. In serious cases, such as illegal content, we may delete an account immediately, and we may pass information to the authorities.
+
+**Reporting a member.** If you think another member is breaking these terms, use our contact form and choose "Report a member / request a ban". We review reports but may not tell you the outcome.
 
 ## 5. What you submit
 
 "Your Content" means the guitar details, photos, notes, links and any other material you submit.
 
 - **Permanent licence.** By submitting Your Content you grant us a **perpetual, irrevocable, worldwide, royalty-free, transferable and sub-licensable licence** to use, reproduce, store, display, adapt, publish and otherwise exploit it, **including commercially**, in the registry, the archive, articles, publications, products and services of the project (paid or free). We may use it to generate income that supports the project. To the extent the law allows, you waive any moral rights in Your Content. [ADVICE NEEDED: confirm wording, and whether to take an assignment of copyright instead of a licence.]
-- **It cannot be withdrawn.** Deleting your account, or later changing your mind, does not end this licence, and we will not remove published Content because you have withdrawn your permission. The only exceptions are (a) Content that is unlawful or that infringes someone else's rights, which we will remove, and (b) **personal data**, which we will remove or anonymise on request in line with data-protection law (see our Privacy Notice). Your legal rights over personal data cannot be limited by these terms.
+- **It cannot be withdrawn.** Deleting your account, or later changing your mind, does not end this licence, and we will not remove published Content because you have withdrawn your permission. When an account is deleted, its Content stays in the registry but is no longer linked to the member (it is shown as "Anonymous (account erased)"). The only exceptions are (a) Content that is unlawful or that infringes someone else's rights, which we will remove, and (b) **personal data**, which we will remove or anonymise on request in line with data-protection law (see our Privacy Notice). Your legal rights over personal data cannot be limited by these terms.
 - **Facts are not owned by anyone.** Serial numbers, specifications and similar facts about the instruments are not protected by copyright, and nothing here restricts anyone from stating them.
 - **You confirm** that you own Your Content or have the right to grant this licence (photos taken by someone else, for example from a sale listing, are **not** yours to submit unless you have their permission), that it doesn't infringe anyone's rights or break the law, and that it doesn't contain personal information about other people.
 - **You will be asked to agree** to this licence, in clear terms, at the point you submit.

@@ -6,6 +6,7 @@ import EvidencePanelPositioner from '@/components/EvidencePanelPositioner'
 import SupportFooterCta from '@/components/SupportFooterCta'
 import LegalLinks from '@/components/LegalLinks'
 import { getAboutItems } from '@/lib/about-nav'
+import { createSupabaseServerClient } from '@/lib/supabase-server'
 import { Analytics } from '@vercel/analytics/next'
 
 // Fonts are self-hosted (src/fonts, SIL Open Font License) so a build never has to download them from Google
@@ -51,10 +52,14 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const aboutItems = await getAboutItems()
+  // Fails closed: if the switch can't be read, Submit shows as "Soon"
+  const supabase = await createSupabaseServerClient()
+  const { data: flagRow } = await supabase.from('site_settings').select('submissions_open').maybeSingle()
+  const submissionsOpen = !!(flagRow as { submissions_open?: boolean } | null)?.submissions_open
   return (
     <html lang="en">
       <body className={`${bebasNeue.variable} ${dmSans.variable} ${dmMono.variable} antialiased min-h-screen`}>
-        <Nav aboutItems={aboutItems} />
+        <Nav aboutItems={aboutItems} submissionsOpen={submissionsOpen} />
         <EvidencePanelPositioner />
         <main style={{ paddingTop: '56px' }}>{children}</main>
         <footer style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }} className="mt-24 py-10 text-center text-sm">

@@ -54,11 +54,15 @@ const sections: NavSection[] = [
   },
 ]
 
-export default function Nav({ aboutItems = [] }: { aboutItems?: NavItem[] }) {
+export default function Nav({ aboutItems = [], submissionsOpen = true }: { aboutItems?: NavItem[]; submissionsOpen?: boolean }) {
   const pathname = usePathname()
+  const baseSections: NavSection[] = submissionsOpen ? sections : sections.map(sec => ({
+    ...sec,
+    items: sec.items.map(i => i.href === '/submit' ? { ...i, badge: 'Soon' } : i),
+  }))
   const allSections: NavSection[] = aboutItems.length > 0
-    ? [...sections, { label: 'About', basePath: '/about', matchPaths: ['/help', '/contact', '/privacy', '/terms'], items: aboutItems }]
-    : sections
+    ? [...baseSections, { label: 'About', basePath: '/about', matchPaths: ['/help', '/contact', '/privacy', '/terms'], items: aboutItems }]
+    : baseSections
   const [user, setUser] = useState<User | null>(null)
   const [openSection, setOpenSection] = useState<string | null>(null)
   const [accountOpen, setAccountOpen] = useState(false)

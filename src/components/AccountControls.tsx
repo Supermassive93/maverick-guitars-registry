@@ -20,6 +20,14 @@ const REASONS: { value: string; label: string }[] = [
   { value: 'other', label: 'Other' },
 ]
 
+const DEL_REASONS: { value: string; label: string }[] = [
+  { value: 'enforced_after_ban', label: 'Admin enforced deletion following ban' },
+  { value: 'enforced_rules_violation', label: 'Admin enforced deletion - site rules violation' },
+  { value: 'user_requested_gdpr', label: 'User requested GDPR deletion (e.g. by email)' },
+  { value: 'illegal_content', label: 'Illegal content (purge only, after authorities)' },
+  { value: 'other', label: 'Other' },
+]
+
 const mono = { fontFamily: 'var(--font-dm-mono)' } as const
 const STATUS_STYLE = {
   active: { color: '#4ade80', bg: 'rgba(74,222,128,0.1)' },
@@ -51,6 +59,8 @@ export default function AccountControls() {
   const [note, setNote] = useState('')
   const [locks, setLocks] = useState({ can_submit: true, can_contribute: true, can_upload: true })
   const [busy, setBusy] = useState(false)
+  const [delReason, setDelReason] = useState('enforced_after_ban')
+  const [purgeCode, setPurgeCode] = useState('')
 
   // Fetch only (no state), so the first load can run inside an effect without setting state synchronously
   const fetchAll = useCallback((q: string) => Promise.all([
@@ -75,7 +85,7 @@ export default function AccountControls() {
 
   function openAccount(a: Account) {
     if (openId === a.id) { setOpenId(null); return }
-    setOpenId(a.id); setNote(''); setReason('rules_violation'); setMessage(null)
+    setOpenId(a.id); setNote(''); setReason('rules_violation'); setDelReason('enforced_after_ban'); setPurgeCode(''); setMessage(null)
     setLocks({ can_submit: a.can_submit, can_contribute: a.can_contribute, can_upload: a.can_upload })
   }
 
@@ -99,6 +109,29 @@ export default function AccountControls() {
       p_target: a.id, p_can_submit: locks.can_submit, p_can_contribute: locks.can_contribute, p_can_upload: locks.can_upload,
       p_reason: reason, p_note: note,
     }))
+
+
+  async function adminPost(url: string, label: string, body: Record<string, unknown>) {
+    if (!note.trim()) { setMessage({ text: 'A note explaining the action is required.', ok: false }); return }
+    setBusy(true); setMessage(null)
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, note }) })
+    const data = await res.json().catch(() => ({}))
+    setBusy(false)
+    if (!res.ok) { setMessage({ text: data.error ?? 'Something went wrong.', ok: false }); return }
+    setMessage({ text: data.emailed === false ? `${label} done and logged, but the notice email could not be sent.` : `${label} done and logged.`, ok: true })
+    setOpenId(null); setNote(''); setPurgeCode('')
+    load(search)
+  }
+  const scheduleDeletion = (a: Account) => {
+    if (!window.confirm(`Schedule ${a.username ?? a.email} for deletion in 7 days? They will be emailed a notice.`)) return
+    return adminPost('/api/admin/accounts/schedule-deletion', 'Deletion scheduled', { target: a.id, reason: delReason })
+  }
+  const cancelDeletion = (a: Account) =>
+    run('Deletion cancelled', () => db.rpc('admin_cancel_deletion', { p_target: a.id, p_reason: delReason, p_note: note }))
+  const purgeNow = (a: Account) => {
+    if (!window.confirm(`PERMANENTLY DELETE ${a.username ?? a.email} now? There is no notice and no undo.`)) return
+    return adminPost('/api/admin/accounts/purge', 'Account purged', { target: a.id, reason: delReason, code: purgeCode })
+  }
 
   return (
     <div>
@@ -163,6 +196,26 @@ export default function AccountControls() {
                         {a.account_status === 'banned' ? 'Unban' : 'Reinstate'}
                       </button>
                     )}
+                  </div>
+                  <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <p style={{ ...mono, fontSize: '10px', color: '#5c5a57', letterSpacing: '2px', textTransform: 'uppercase' }}>Deletion</p>
+                    <select value={delReason} onChange={e => setDelReason(e.target.value)} style={field}>
+                      {DEL_REASONS.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                    </select>
+                    {a.deletion_scheduled_for ? (
+                      <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <span style={{ ...mono, fontSize: '11px', color: '#c8a96e' }}>Scheduled for {new Date(a.deletion_scheduled_for).toLocaleDateString('en-GB')}</span>
+                        <button disabled={busy} onClick={() => cancelDeletion(a)} style={btn(false, busy)}>Cancel deletion</button>
+                      </div>
+                    ) : (
+                      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                        <button disabled={busy} onClick={() => scheduleDeletion(a)} style={btn(true, busy)}>Schedule deletion (7-day notice)</button>
+                      </div>
+                    )}
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                      <input value={purgeCode} onChange={e => setPurgeCode(e.target.value)} inputMode="numeric" maxLength={7} placeholder="Fresh 2FA code" style={{ ...field, width: '160px' }} />
+                      <button disabled={busy || purgeCode.replace(/\s/g, '').length !== 6} onClick={() => purgeNow(a)} style={btn(true, busy || purgeCode.replace(/\s/g, '').length !== 6)}>Purge now (immediate)</button>
+                    </div>
                   </div>
                 </div>
               )}

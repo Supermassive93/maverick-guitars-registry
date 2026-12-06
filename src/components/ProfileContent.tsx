@@ -6,6 +6,7 @@ import Link from 'next/link'
 import SignOutButton from '@/components/SignOutButton'
 import UsernameEditForm from '@/components/UsernameEditForm'
 import SiteSettingsPanel from '@/components/SiteSettingsPanel'
+import DeleteAccountSection from '@/components/DeleteAccountSection'
 
 export default async function ProfileContent({ showAdminTools = false }: { showAdminTools?: boolean }) {
   const supabase = await createSupabaseServerClient()
@@ -22,6 +23,16 @@ export default async function ProfileContent({ showAdminTools = false }: { showA
   const username = profile?.username ?? 'unknown'
   const role = profile?.role ?? 'user'
   const isSuperAdmin = role === 'super_admin'
+
+  // Deletion state for the member's own "Delete account" section (not shown to the super admin)
+  const { data: delRaw } = await supabase
+    .from('profiles')
+    .select('deletion_scheduled_for, deletion_initiated_by')
+    .eq('id', user.id)
+    .single()
+  const del = delRaw as { deletion_scheduled_for: string | null; deletion_initiated_by: 'self' | 'admin' | null } | null
+  const { data: factors } = await supabase.auth.mfa.listFactors()
+  const hasMfa = !!factors?.totp?.some(f => f.status === 'verified')
 
   const { data: siteSettingsRaw } = await supabase
     .from('site_settings')
@@ -301,6 +312,9 @@ export default async function ProfileContent({ showAdminTools = false }: { showA
         </div>
         <SignOutButton />
       </div>
+      {!isSuperAdmin && (
+        <DeleteAccountSection scheduledFor={del?.deletion_scheduled_for ?? null} initiatedBy={del?.deletion_initiated_by ?? null} hasMfa={hasMfa} />
+      )}
     </div>
   )
 }

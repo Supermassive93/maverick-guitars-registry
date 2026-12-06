@@ -21,7 +21,7 @@ export default async function ContactPage() {
   const preview = closed ? await canPreviewLockedPages() : false
 
   if (closed && !preview) {
-    return <FormClosed title="CONTACT FORM CLOSED" message="The contact form is temporarily unavailable. Please check back soon." />
+    return <FormClosed title="UNDER CONSTRUCTION" message="The contact form is not open yet. Please check back soon." />
   }
 
   const { data: { user } } = await supabase.auth.getUser()

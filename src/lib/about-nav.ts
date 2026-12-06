@@ -13,9 +13,9 @@ const DEFS = [
 ] as const
 
 /**
- * The pages in the About section the current visitor should see in the menu.
- * Public visitors see only pages whose switch is on. The super admin (2FA session) also sees switched-off pages,
- * marked "Preview", so the whole section can be walked through before it goes live.
+ * The pages in the About section, shown in the menu to everyone so the section is always visible.
+ * A page whose switch is off is marked "Soon" and opens an "under construction" notice for the public.
+ * The super admin (2FA session) sees those pages marked "Preview" and can open them in full.
  */
 export async function getAboutItems(): Promise<AboutItem[]> {
   const supabase = await createSupabaseServerClient()
@@ -23,7 +23,8 @@ export async function getAboutItems(): Promise<AboutItem[]> {
   const flags = (data ?? {}) as Record<string, boolean | undefined>
   const anyOff = DEFS.some(d => !flags[d.flag])
   const preview = anyOff ? (IS_LOCAL_DEV || await canPreviewLockedPages()) : false
-  return DEFS
-    .filter(d => flags[d.flag] || preview)
-    .map(d => ({ href: d.href, label: d.label, description: d.description, ...(flags[d.flag] ? {} : { badge: 'Preview' }) }))
+  return DEFS.map(d => ({
+    href: d.href, label: d.label, description: d.description,
+    ...(flags[d.flag] ? {} : { badge: preview ? 'Preview' : 'Soon' }),
+  }))
 }

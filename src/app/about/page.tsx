@@ -24,7 +24,7 @@ export default async function AboutPage() {
   const preview = closed ? await canPreviewLockedPages() : false
 
   if (closed && !preview) {
-    return <FormClosed title="NOT PUBLISHED YET" message="This page isn't available yet. Check back soon." />
+    return <FormClosed title="UNDER CONSTRUCTION" message="This page is still being written. Please check back soon." />
   }
 
   return (

@@ -20,7 +20,7 @@ export default async function LegalDocument({ file, current }: { file: string; c
   const preview = closed ? await canPreviewLockedPages() : false
 
   if (closed && !preview) {
-    return <FormClosed title="NOT PUBLISHED YET" message="This page isn't available yet. Check back soon." />
+    return <FormClosed title="UNDER CONSTRUCTION" message="This page is still being written. Please check back soon." />
   }
 
   const markdown = fs.readFileSync(path.join(process.cwd(), 'content', 'legal', file), 'utf-8')

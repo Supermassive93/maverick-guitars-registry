@@ -17,9 +17,12 @@ const num = k => Number(rules.match(new RegExp(`export const ${k} = ([0-9]+)`))[
 const WIDTH = num('THUMB_WIDTH'), MIN = num('THUMB_MIN_WIDTH'), QUALITY = num('THUMB_QUALITY')
 
 const base = env.NEXT_PUBLIC_SUPABASE_URL
-const key = apply ? env.SUPABASE_SERVICE_ROLE_KEY : (env.SUPABASE_SERVICE_ROLE_KEY || env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
-if (!key) throw new Error('SUPABASE_SERVICE_ROLE_KEY is missing from .env.local')
-const H = { apikey: key, Authorization: `Bearer ${key}` }
+// New-style projects have a 'secret key' (sb_secret_...) in place of the old service_role key. It goes in the apikey header only
+// (it is not a JWT, so it must not be sent as a Bearer token). Either name works in .env.local.
+const secret = env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY
+const key = apply ? secret : (secret || env.NEXT_PUBLIC_SUPABASE_ANON_KEY || env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)
+if (!key) throw new Error('SUPABASE_SECRET_KEY is missing from .env.local')
+const H = key.startsWith('sb_') ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` }
 
 const rows = await (await fetch(`${base}/rest/v1/source_material_images?select=id,image_url,thumb_url&order=id`, { headers: H })).json()
 const todo = rows.filter(r => !r.thumb_url)
